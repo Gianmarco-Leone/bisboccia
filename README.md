@@ -23,8 +23,9 @@ Si può entrare anche a partita già iniziata.
 
 ### Giochi
 
-- **Prova connessione**: ognuno preme un'emoji e tutti gli schermi la vedono.
-  Serve a controllare che i dispositivi siano collegati.
+- **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
+  tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
+  collegati.
 
 In arrivo: Tombola, Indovina la canzone, Undercover, Quiz a squadre,
 Chi è più probabile che…, Disegna e indovina.

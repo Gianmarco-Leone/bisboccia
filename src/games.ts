@@ -11,21 +11,30 @@ export interface Game {
   /** L'host partecipa come giocatore (scrive il proprio nome). */
   hostPlays: boolean
   ready: boolean
+  /** Colore del gioco, usato per l'ombra della card. */
+  color: string
 }
 
 export const MAX_PLAYERS = 12
 
+/**
+ * Gioco di servizio per controllare che i dispositivi si vedano.
+ * Non compare tra le card: si apre dal bottone in fondo alla home.
+ */
+export const TEST_GAME: Game = {
+  id: 'prova',
+  emoji: '🔌',
+  title: 'Prova connessione',
+  description: 'Controlla che tutti i dispositivi si vedano. Premi il bottone e guarda gli altri schermi.',
+  minPlayers: 1,
+  maxPlayers: MAX_PLAYERS,
+  hostPlays: true,
+  ready: true,
+  color: '#868e96',
+}
+
+/** Giochi mostrati come card nella home. */
 export const GAMES: Game[] = [
-  {
-    id: 'prova',
-    emoji: '🔌',
-    title: 'Prova connessione',
-    description: 'Controlla che tutti i dispositivi si vedano. Premi il bottone e guarda gli altri schermi.',
-    minPlayers: 1,
-    maxPlayers: MAX_PLAYERS,
-    hostPlays: true,
-    ready: true,
-  },
   {
     id: 'tombola',
     emoji: '🎱',
@@ -35,6 +44,7 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
     ready: false,
+    color: '#e03131',
   },
   {
     id: 'canzone',
@@ -45,6 +55,7 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: false,
     ready: false,
+    color: '#7048e8',
   },
   {
     id: 'undercover',
@@ -55,6 +66,7 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
     ready: false,
+    color: '#3b5bdb',
   },
   {
     id: 'quiz',
@@ -65,6 +77,7 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: false,
     ready: false,
+    color: '#0ca678',
   },
   {
     id: 'probabile',
@@ -75,6 +88,7 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
     ready: false,
+    color: '#f76707',
   },
   {
     id: 'disegna',
@@ -85,9 +99,10 @@ export const GAMES: Game[] = [
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
     ready: false,
+    color: '#e64980',
   },
 ]
 
 export function findGame(id: string): Game | undefined {
-  return GAMES.find((g) => g.id === id)
+  return [TEST_GAME, ...GAMES].find((g) => g.id === id)
 }

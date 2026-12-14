@@ -1,4 +1,4 @@
-import { GAMES, type Game } from '../games.ts'
+import { GAMES, TEST_GAME, type Game } from '../games.ts'
 import { escapeHtml, render } from '../util.ts'
 import { showHostSetup } from './host.ts'
 import { showJoin } from './join.ts'
@@ -10,7 +10,7 @@ export function showHome(): void {
     <main class="page">
       <header class="hero">
         <h1>Bisboccia</h1>
-        <p class="tagline">Un telefono a testa, un gioco per tutti.<br>Si gioca insieme, si ride insieme (e qualcuno bara).</p>
+        <p class="tagline">La festa è pronta, mancano solo i giocatori.</p>
       </header>
 
       <div class="toolbar">
@@ -21,14 +21,16 @@ export function showHome(): void {
       <section id="cards" class="cards"></section>
       <p id="no-results" class="muted center" hidden>Nessun gioco trovato.</p>
 
-      <section class="join-box">
-        <h2>Ti hanno dato un codice?</h2>
-        <form id="join-form" class="row">
-          <input id="code" class="input input-code" inputmode="numeric" pattern="\\d{4}" maxlength="4"
-            placeholder="1234" aria-label="Codice della partita" autocomplete="off">
-          <button class="btn" type="submit">Entra</button>
-        </form>
-      </section>
+      <form id="join-form" class="join-row">
+        <label for="code">Hai un codice?</label>
+        <input id="code" class="input input-code input-small" inputmode="numeric" pattern="\\d{4}" maxlength="4"
+          placeholder="1234" autocomplete="off">
+        <button class="btn btn-small" type="submit">Entra</button>
+      </form>
+
+      <footer class="helper">
+        <button id="test" class="link" type="button">${TEST_GAME.emoji} ${escapeHtml(TEST_GAME.title)}</button>
+      </footer>
     </main>
   `)
 
@@ -51,10 +53,16 @@ export function showHome(): void {
     if (game?.ready) showHostSetup(game)
   })
 
-  app.querySelector('#random')!.addEventListener('click', () => {
-    const ready = GAMES.filter((g) => g.ready)
+  // "Casuale" sceglie solo tra i giochi pronti; se non ce ne sono resta disattivato.
+  const randomBtn = app.querySelector<HTMLButtonElement>('#random')!
+  const ready = GAMES.filter((g) => g.ready)
+  randomBtn.disabled = ready.length === 0
+  if (ready.length === 0) randomBtn.title = 'Ancora nessun gioco disponibile'
+  randomBtn.addEventListener('click', () => {
     showHostSetup(ready[Math.floor(Math.random() * ready.length)])
   })
+
+  app.querySelector('#test')!.addEventListener('click', () => showHostSetup(TEST_GAME))
 
   const codeInput = app.querySelector<HTMLInputElement>('#code')!
   codeInput.addEventListener('input', () => {
@@ -69,7 +77,7 @@ export function showHome(): void {
 
 function cardHtml(g: Game): string {
   return `
-    <button class="card" type="button" data-game="${g.id}" ${g.ready ? '' : 'disabled'}>
+    <button class="card" type="button" data-game="${g.id}" style="--game-color: ${g.color}" ${g.ready ? '' : 'disabled'}>
       <span class="card-emoji" aria-hidden="true">${g.emoji}</span>
       <span class="card-title">${escapeHtml(g.title)}</span>
       <span class="card-desc">${escapeHtml(g.description)}</span>

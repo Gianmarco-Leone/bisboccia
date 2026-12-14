@@ -25,6 +25,7 @@ partita, gli altri entrano con un codice o un QR."
 - Si risponde e si scrive in italiano (testi dell'interfaccia compresi).
 - **Commit e push li fa Gianmarco.** Claude, finite le modifiche, propone il
   messaggio di commit; Gianmarco controlla i file e committa.
+- Messaggi di commit **brevi, di una sola riga**, in italiano.
 - Prima di pubblicare su Vercel si prova tutto in locale (anche la grafica).
 - **Solo servizi e librerie gratuiti, affidabili e legali al 100%.** Niente
   abbonamenti, account a pagamento o servizi che in futuro potrebbero chiedere
@@ -84,6 +85,11 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Vercel: produzione dal branch `main`, un'anteprima automatica per ogni branch o pull request. |
 | 2026-12-14 | Dipendenze: solo `peerjs` e `qrcode` (QR generato in locale). |
 | 2026-12-14 | Icone dei giochi: emoji, niente immagini. I giochi non ancora pronti si vedono nella home con l'etichetta "In arrivo" e non si possono aprire; "Casuale" sceglie solo tra quelli pronti. |
+| 2026-12-14 | Descrizione della home: "La festa è pronta, mancano solo i giocatori." (per il momento). |
+| 2026-12-14 | "Prova connessione" non è una card: è un piccolo link di servizio in fondo alla home. "Casuale" è disattivato finché non c'è almeno un gioco pronto. |
+| 2026-12-14 | Ingresso con codice nella home: una riga compatta "Hai un codice? [1234] Entra". |
+| 2026-12-14 | Tutti i colori dell'app sono variabili CSS nel blocco "Palette" in cima a `src/style.css`. |
+| 2026-12-14 | Ogni gioco ha un proprio colore (`color` in `src/games.ts`) usato per una leggera ombra sotto la card quando il gioco è attivo: Tombola rosso, Indovina la canzone viola, Undercover blu, Quiz verde acqua, Chi è più probabile arancio, Disegna e indovina rosa. |
 | 2026-12-14 | ID PeerJS dell'host: `bisboccia-q7m2x9-<codice>`. Se il codice è già occupato sul server pubblico l'host ne prova un altro (fino a 10 tentativi). |
 | 2026-12-14 | Il giocatore è riconosciuto dal nome (senza distinzione tra maiuscole e minuscole) più un identificativo del dispositivo salvato nel browser. Stesso nome da un altro dispositivo mentre il primo è collegato: rifiutato. |
 | 2026-12-14 | Host e giocatori si scambiano un "ping" ogni 4 secondi; dopo 15 secondi di silenzio la connessione è considerata persa. Il giocatore si ricollega da solo (ogni 3 secondi e quando il telefono si riaccende). |
@@ -149,8 +155,8 @@ Sequenza concordata il 2026-12-14:
 - [x] Connessione PeerJS: creazione partita, codice a 4 cifre, QR, ingresso, rientro
 - [x] Sala d'attesa e gioco "Prova connessione"
 - [x] Sviluppo locale con Docker
-- [ ] Primi commit, divisi per parti (li fa Gianmarco)
-- [ ] Revisione della grafica con Gianmarco
+- [x] Primi commit, divisi per parti (li fa Gianmarco)
+- [x] Revisione della grafica con Gianmarco (prima tornata)
 - [ ] Test di collegamento telefono ↔ Mac in locale
 - [ ] Commit e push della parte grafica
 - [ ] Configurare il progetto su Vercel
