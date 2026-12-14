@@ -1,0 +1,23 @@
+# bisboccia — porta 5210 (solo sviluppo locale; la produzione è su Vercel)
+# Porte già in uso negli altri progetti: 3000, 3010, 3307, 5173, 5203, 8080, 18081
+# Evito le porte 51xx (usate dall'azienda).
+
+services:
+
+  # Server di sviluppo Vite con ricaricamento automatico.
+  # Node gira solo qui dentro: sul Mac non serve installarlo.
+  bisboccia:
+    # immagine ufficiale di Node, nessun Dockerfile perché in produzione c'è Vercel
+    image: node:22-alpine
+    container_name: bisboccia
+    working_dir: /app
+    volumes:
+      - .:/app                  # monta il codice locale → modifico sul Mac, Vite ricarica da solo
+      - /app/node_modules       # esclude node_modules dal mount (restano solo nel container)
+    # 5210 sul Mac → 5210 nel container. Docker la espone anche sulla rete Wi-Fi,
+    # quindi i telefoni la raggiungono con http://<IP del Mac>:5210
+    ports:
+      - "5210:5210"
+    # --host 0.0.0.0 è fondamentale: senza, Vite ascolta solo dentro il container e dal Mac non lo vedi.
+    # --strictPort: se la 5210 è occupata si ferma invece di cambiare porta di nascosto.
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5210 --strictPort"
