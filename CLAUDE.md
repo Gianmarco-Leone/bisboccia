@@ -40,7 +40,7 @@ partita, gli altri entrano con un codice o un QR."
 | Docker Desktop + immagine ufficiale `node:22-alpine` | Sviluppo locale | Docker Desktop è gratuito per uso personale e piccole aziende (sotto 250 dipendenti e 10 milioni di fatturato); l'immagine ufficiale è gratuita. |
 | Vercel (piano Hobby) | Hosting del sito statico | Gratuito, senza carta di credito, per uso personale non commerciale. Se si superano i limiti il progetto viene messo in pausa, non addebitato. |
 | Server di segnalazione pubblico PeerJS (`0.peerjs.com`) | Far "trovare" i dispositivi all'inizio | Gratuito, senza account, gestito dal progetto open source PeerJS. Nessuna garanzia di funzionamento continuo. |
-| STUN Google (`stun.l.google.com`) | Collegare i dispositivi attraverso i router | Gratuito, configurato di default da PeerJS. Il TURN di PeerJS presente nella configurazione di default non è più attivo (chiuso a fine 2023). |
+| STUN Google (`stun.l.google.com`) | Collegare i dispositivi attraverso i router | Gratuito, impostato in `src/net.ts`. |
 | Librerie npm `peerjs`, `qrcode`, `vite`, `typescript` | Codice | Open source (MIT / Apache-2.0). |
 | API di ricerca iTunes (non ancora usata) | Anteprime per "Indovina la canzone" | Gratuita e senza chiave. Da verificare: i termini Apple la pensano per promuovere i contenuti dello store, prima di usarla controlliamo che l'uso in un gioco sia consentito. |
 
@@ -55,7 +55,12 @@ src/
   style.css          tutto lo stile
   screens/           home, creazione partita e sala d'attesa (host), ingresso (giocatori)
   games/index.ts     cornice comune dei giochi (barra in alto, uscita)
-  games/<gioco>.ts   un file per gioco, con la parte host e la parte giocatore
+  games/<gioco>.ts   giochi piccoli: un file con la parte host e la parte giocatore
+  games/tombola/     giochi più grandi: una cartella
+    data.ts          frasi, generazione delle cartelle, controllo delle vincite
+    shared.ts        tipi dei messaggi e pezzi di interfaccia comuni
+    host.ts          tabellone: stato della partita, estrazione, verifica vincite, voce
+    client.ts        giocatore: scelta cartelle, segnatura, dichiarazione vincite
 ```
 
 Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
@@ -94,8 +99,11 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Il giocatore è riconosciuto dal nome (senza distinzione tra maiuscole e minuscole) più un identificativo del dispositivo salvato nel browser. Stesso nome da un altro dispositivo mentre il primo è collegato: rifiutato. |
 | 2026-12-14 | Host e giocatori si scambiano un "ping" ogni 4 secondi; dopo 15 secondi di silenzio la connessione è considerata persa. Il giocatore si ricollega da solo (ogni 3 secondi e quando il telefono si riaccende). |
 | 2026-12-14 | Durante la partita l'host può rimostrare codice e QR dalla barra in alto. Chiudere o ricaricare la pagina dell'host chiede conferma, perché la partita vive solo lì. |
-| 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Se servirà, l'opzione preferita è Metered Open Relay (account gratuito senza carta, 20 GB/mese, credenziali in variabili d'ambiente). |
+| 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
+| 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
+| 2026-12-14 | Ordine di lavoro: prima la Tombola, poi gli altri giochi. |
+| 2026-12-14 | Regole della Tombola concordate: vedi `docs/giochi/tombola.md`. Ogni gioco ha le sue regole in `docs/giochi/<gioco>.md`. |
 | 2026-12-14 | Si provano tutti e tre i giochi proposti da Claude: Quiz a squadre, Chi è più probabile che…, Disegna e indovina. |
 
 ## Giochi

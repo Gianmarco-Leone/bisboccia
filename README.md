@@ -23,11 +23,19 @@ Si può entrare anche a partita già iniziata.
 
 ### Giochi
 
+- **Tombola**: chi crea la partita fa da tabellone (meglio su un PC o un
+  tablet), gli altri scelgono da 1 a 6 cartelle sul telefono, a caso o scegliendo
+  il numero (le cartelle sono numerate da 1 a 90). Il tabellone
+  estrae i numeri (a mano o in automatico ogni 5, 8 o 12 secondi) e una voce
+  li chiama con le frasi della tombola romana. Ognuno può segnare i numeri da
+  solo o lasciarli segnare in automatico; quando fai ambo, terna, quaterna,
+  cinquina o tombola premi il bottone in basso e il gioco controlla. Regole
+  complete in [`docs/giochi/tombola.md`](docs/giochi/tombola.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
-In arrivo: Tombola, Indovina la canzone, Undercover, Quiz a squadre,
+In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
 Chi è più probabile che…, Disegna e indovina.
 
 ## Sviluppo in locale (Docker)
@@ -172,5 +180,6 @@ docker compose run --rm bisboccia npm run build
 2. Dal telefono inquadra il QR (qui funziona sempre, perché l'indirizzo è
    pubblico) oppure apri lo stesso indirizzo e scrivi il codice.
 3. Per ora conviene che tutti siano collegati a una rete Wi-Fi: con i dati
-   mobili (4G/5G) spesso il collegamento diretto tra dispositivi non riesce,
-   perché servirebbe un server TURN che al momento non usiamo.
+   mobili (4G/5G) a volte il collegamento diretto tra dispositivi non riesce,
+   perché servirebbe un server TURN che al momento non usiamo (dettagli in
+   [`docs/ROADMAP.md`](docs/ROADMAP.md), "Limiti noti").

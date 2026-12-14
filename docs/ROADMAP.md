@@ -11,22 +11,27 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - **Effetto**: un telefono collegato solo con i dati mobili spesso non riesce a
   entrare nella partita (dopo qualche secondo compare un messaggio di errore).
   In Wi-Fi funziona. Verificato il 2026-12-14 (PC in Wi-Fi, telefono in 5G).
-- **Causa**: gli operatori mobili mettono i telefoni dietro una rete condivisa
-  (CGNAT) che blocca il collegamento diretto tra dispositivi. In questi casi
-  WebRTC ha bisogno di un server ponte (TURN) che rigiri i messaggi. Il TURN
-  gratuito di PeerJS, ancora presente nella sua configurazione di default, è
-  stato chiuso a fine 2023
-  ([issue PeerJS #1182](https://github.com/peers/peerjs/issues/1182)).
-- **Per ora**: si gioca con tutti i dispositivi in Wi-Fi (scritto anche nel
-  README). Decisione del 2026-12-14: niente TURN per il momento.
-- **Soluzione futura**: aggiungere un TURN gratuito nella configurazione
-  `iceServers` di PeerJS (`src/net.ts`). Opzione preferita:
-  [Metered Open Relay](https://metered.ca/tools/openrelay/) (account gratuito
-  senza carta di credito, 20 GB al mese, ampiamente sufficienti per i nostri
-  messaggi). Alternativa: [ExpressTURN](https://www.expressturn.com/docs/peerjs)
-  (1 TB al mese). Le credenziali andrebbero in variabili d'ambiente (Vercel e
-  `.env.local` non versionato); restano comunque visibili nel browser, quindi
-  il rischio è che qualcuno consumi la quota, non che arrivino addebiti.
+- **Causa**: molti operatori mobili usano un NAT restrittivo (CGNAT) che
+  blocca il collegamento diretto tra dispositivi. Lo STUN di Google, che usiamo
+  già, in quei casi non basta: serve un server ponte (TURN). Dipende
+  dall'operatore e dalla rete di entrambi i lati, per questo ad alcuni funziona
+  anche in 4G/5G. Il TURN gratuito di PeerJS è stato chiuso a fine 2023
+  ([issue PeerJS #1182](https://github.com/peers/peerjs/issues/1182)); Google
+  non offre un TURN pubblico.
+- **Per ora**: si gioca con tutti i dispositivi in Wi-Fi. Il tema TURN è
+  rimandato (decisione del 2026-12-14), non è tra le cose da fare.
+- **Già pronto nel codice**: `src/net.ts` legge un server TURN dalle variabili
+  d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`
+  (modello in `.env.example`). Senza variabili si usa solo lo STUN, come ora.
+- **Opzione consigliata quando si riprende**: piano Free di
+  [Metered](https://metered.ca/pricing): senza carta di credito, 500 MB al mese
+  con tetto (superato il tetto smette di funzionare fino al mese dopo, nessun
+  addebito); per i nostri messaggi bastano per moltissime partite. Basta creare
+  la credenziale e mettere i tre valori in `.env.local` e su Vercel.
+- **Scartato: Cloudflare TURN**: le credenziali vanno generate da un server
+  nostro (che non abbiamo) e oltre la soglia gratuita addebita.
+- **Alternativa**: [ExpressTURN](https://www.expressturn.com/docs/peerjs)
+  (piano gratuito da 1 TB al mese, servizio meno conosciuto).
 
 ## Fatto
 
@@ -40,21 +45,23 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
 ## Adesso
 
+- [ ] Provare la Tombola con più dispositivi
 - [x] Configurare il progetto su Vercel
 - [x] Provare il sito pubblico da PC e telefono (funziona in Wi-Fi; in 5G no, manca un TURN)
 
 ## Prossimi passi
 
-- [ ] Scegliere il primo gioco vero e definirne le regole
-      (file di regole in `docs/giochi/<gioco>.md`)
+- [x] **Tombola**: regole (`docs/giochi/tombola.md`) e prima versione
+- [ ] Tombola: prova di Gianmarco con più dispositivi e correzioni
+- [ ] Tombola: rivedere le "frasi per famiglie"
+- [ ] Gli altri giochi, uno alla volta
 - [ ] La partita sopravvive al refresh della pagina dell'host: stesso codice,
       stato salvato nel browser, i giocatori rientrano da soli. Non urgente:
       prima di lasciare la pagina c'è già un avviso.
 
 ## Idee
 
-- Server TURN gratuito per far entrare anche chi è in 4G/5G (vedi
-  "Limiti noti").
+- (vuoto per ora)
 
 ## Domande aperte sui giochi
 

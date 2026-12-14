@@ -6,6 +6,8 @@ import type { Game } from '../games.ts'
 import type { Client, Host } from '../net.ts'
 import { escapeHtml, goHome, render } from '../util.ts'
 import { clientProva, hostProva } from './prova.ts'
+import { clientTombola } from './tombola/client.ts'
+import { hostTombola } from './tombola/host.ts'
 
 /** Mostra il gioco sull'host. */
 export function hostGame(host: Host, hostName: string | null, joinUrl: string): void {
@@ -49,6 +51,9 @@ export function hostGame(host: Host, hostName: string | null, joinUrl: string): 
     case 'prova':
       hostProva(host, hostName, el)
       break
+    case 'tombola':
+      hostTombola(host, el)
+      break
   }
 }
 
@@ -72,6 +77,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
   switch (game.id) {
     case 'prova':
       return clientProva(client, el)
+    case 'tombola':
+      return clientTombola(client, el)
     default:
       return () => {}
   }

@@ -42,8 +42,8 @@ export const GAMES: Game[] = [
     description: 'Il classico delle feste: cartelle sul telefono, tabellone sull’host e le frasi della tombola romana.',
     minPlayers: 1,
     maxPlayers: MAX_PLAYERS,
-    hostPlays: true,
-    ready: false,
+    hostPlays: false,
+    ready: true,
     color: '#e03131',
   },
   {

@@ -477,3 +477,285 @@ button.chip {
     width: 100%;
   }
 }
+
+/* --- Tombola ----------------------------------------------------------- */
+
+.btn-wide {
+  width: 100%;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--primary);
+}
+
+.input-inline {
+  width: auto;
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+}
+
+.tb-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.tb-settings select {
+  margin-top: 0.3rem;
+}
+
+.tb-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .tb-layout {
+    grid-template-columns: 1fr 1.3fr;
+    align-items: start;
+  }
+}
+
+.tb-last {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tb-ball {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.tb-phrase {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tb-prize {
+  font-size: 1.1rem;
+  margin: 0.5rem 0;
+}
+
+.tb-wins {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.tb-end {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.tb-mode {
+  margin: 0.5rem 0 1rem;
+}
+
+/* Tabellone 9 × 10 */
+.tb-board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.tb-num {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.7rem, 2.6vw, 1.1rem);
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.tb-num.out {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.tb-num.last {
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+
+.tb-num.gap-left {
+  margin-left: 6px;
+}
+
+.tb-num.gap-top {
+  margin-top: 6px;
+}
+
+/* Cartelle dei giocatori 3 × 9 */
+.tb-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 5rem; /* spazio per il bottone fisso in basso */
+}
+
+.tb-card {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 2px;
+  padding: 4px;
+  background: var(--border);
+  border-radius: 10px;
+}
+
+.tb-cell {
+  font: inherit;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.8rem, 3.6vw, 1.2rem);
+  font-weight: 700;
+  background: var(--surface);
+  border: none;
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0;
+}
+
+button.tb-cell {
+  cursor: pointer;
+}
+
+.tb-cell.empty {
+  background: var(--secondary);
+}
+
+.tb-cell.marked {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.tb-claim {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.tb-claim .btn {
+  display: block;
+  max-width: 520px;
+  margin: 0 auto;
+  font-size: 1.3rem;
+}
+
+.toast {
+  background: var(--warning-bg);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+.tb-count {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.tb-count-btn {
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 800;
+  padding: 0.8rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text);
+}
+
+.tb-count-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.tb-card-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.tb-assigned {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+
+.tb-picker {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin: 0.75rem 0 1rem;
+}
+
+.tb-pick {
+  font: inherit;
+  font-size: clamp(0.75rem, 3vw, 1rem);
+  font-weight: 600;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tb-pick.mine {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.tb-pick.taken {
+  background: var(--secondary);
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tb-join {
+  margin-top: 1rem;
+}
