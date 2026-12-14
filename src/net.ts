@@ -310,10 +310,34 @@ export class Client {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * Server per collegare i dispositivi (ICE). Lo STUN di Google basta quando i dispositivi
+ * si possono parlare direttamente (es. stessa Wi-Fi). Con i dati mobili (4G/5G) serve un
+ * server ponte TURN: indirizzi e credenziali arrivano dalle variabili d'ambiente
+ * VITE_TURN_URLS (separati da virgola), VITE_TURN_USERNAME e VITE_TURN_CREDENTIAL.
+ * Senza variabili si usa solo lo STUN. Vedi README, sezione "Server TURN".
+ */
+function iceServers(): RTCIceServer[] {
+  const servers: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }]
+  const urls = (import.meta.env.VITE_TURN_URLS ?? '')
+    .split(',')
+    .map((u: string) => u.trim())
+    .filter(Boolean)
+  if (urls.length) {
+    servers.push({
+      urls,
+      username: import.meta.env.VITE_TURN_USERNAME,
+      credential: import.meta.env.VITE_TURN_CREDENTIAL,
+    })
+  }
+  return servers
+}
+
 /** Crea un Peer e aspetta che sia registrato sul server di segnalazione. */
 function openPeer(id?: string): Promise<Peer> {
   return new Promise((resolve, reject) => {
-    const peer = id ? new Peer(id) : new Peer()
+    const options = { config: { iceServers: iceServers() } }
+    const peer = id ? new Peer(id, options) : new Peer(options)
     const onError = (err: unknown) => {
       peer.destroy()
       reject(err)
