@@ -4,6 +4,30 @@ Cose da fare, prossimi passi e idee. Le decisioni già prese sono in
 [`CLAUDE.md`](../CLAUDE.md). Quando una voce è fatta si spunta; quando una
 domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
+## Limiti noti
+
+### Con i dati mobili (4G/5G) spesso non si entra in partita
+
+- **Effetto**: un telefono collegato solo con i dati mobili spesso non riesce a
+  entrare nella partita (dopo qualche secondo compare un messaggio di errore).
+  In Wi-Fi funziona. Verificato il 2026-12-14 (PC in Wi-Fi, telefono in 5G).
+- **Causa**: gli operatori mobili mettono i telefoni dietro una rete condivisa
+  (CGNAT) che blocca il collegamento diretto tra dispositivi. In questi casi
+  WebRTC ha bisogno di un server ponte (TURN) che rigiri i messaggi. Il TURN
+  gratuito di PeerJS, ancora presente nella sua configurazione di default, è
+  stato chiuso a fine 2023
+  ([issue PeerJS #1182](https://github.com/peers/peerjs/issues/1182)).
+- **Per ora**: si gioca con tutti i dispositivi in Wi-Fi (scritto anche nel
+  README). Decisione del 2026-12-14: niente TURN per il momento.
+- **Soluzione futura**: aggiungere un TURN gratuito nella configurazione
+  `iceServers` di PeerJS (`src/net.ts`). Opzione preferita:
+  [Metered Open Relay](https://metered.ca/tools/openrelay/) (account gratuito
+  senza carta di credito, 20 GB al mese, ampiamente sufficienti per i nostri
+  messaggi). Alternativa: [ExpressTURN](https://www.expressturn.com/docs/peerjs)
+  (1 TB al mese). Le credenziali andrebbero in variabili d'ambiente (Vercel e
+  `.env.local` non versionato); restano comunque visibili nel browser, quindi
+  il rischio è che qualcuno consumi la quota, non che arrivino addebiti.
+
 ## Fatto
 
 - [x] Scheletro Vite + TypeScript vanilla, CLAUDE.md, README.md
@@ -16,8 +40,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
 ## Adesso
 
-- [ ] Configurare il progetto su Vercel
-- [ ] Provare il sito pubblico da PC e la connessione con il telefono
+- [x] Configurare il progetto su Vercel
+- [x] Provare il sito pubblico da PC e telefono (funziona in Wi-Fi; in 5G no, manca un TURN)
 
 ## Prossimi passi
 
@@ -29,7 +53,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
 ## Idee
 
-- (vuoto per ora)
+- Server TURN gratuito per far entrare anche chi è in 4G/5G (vedi
+  "Limiti noti").
 
 ## Domande aperte sui giochi
 

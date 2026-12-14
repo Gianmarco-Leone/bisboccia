@@ -171,5 +171,6 @@ docker compose run --rm bisboccia npm run build
 1. Apri l'indirizzo di Vercel sul PC e crea una partita.
 2. Dal telefono inquadra il QR (qui funziona sempre, perché l'indirizzo è
    pubblico) oppure apri lo stesso indirizzo e scrivi il codice.
-3. Non serve che telefono e PC siano sulla stessa rete: si può provare anche
-   con il telefono in 4G/5G.
+3. Per ora conviene che tutti siano collegati a una rete Wi-Fi: con i dati
+   mobili (4G/5G) spesso il collegamento diretto tra dispositivi non riesce,
+   perché servirebbe un server TURN che al momento non usiamo.
