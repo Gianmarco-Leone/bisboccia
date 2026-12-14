@@ -5,7 +5,6 @@ import type { Host } from '../../net.ts'
 import { escapeHtml } from '../../util.ts'
 import { DEFAULT_SEED, PRIZES, TOMBOLA, frase, generateDeck, hasPrize, randomSeed, tabelloneCards, type Card } from './data.ts'
 import {
-  TABELLONE,
   assignedHtml,
   lastNumberHtml,
   prizeHtml,
@@ -17,7 +16,8 @@ import {
   type ToHost,
 } from './shared.ts'
 
-export function hostTombola(host: Host, el: HTMLElement): void {
+/** `hostName`: nome di chi fa il tabellone (gioca con le 6 cartelle del tabellone). */
+export function hostTombola(host: Host, hostName: string, el: HTMLElement): void {
   const settings: Settings = { auto: false, interval: 5, ties: 'all', tombolino: false, family: false, audio: true, autoWins: false }
   const state: PublicState = { phase: 'setup', drawn: [], phrase: '', prize: 0, wins: [], ties: 'all', assigned: {} }
   const tabellone = tabelloneCards()
@@ -29,7 +29,7 @@ export function hostTombola(host: Host, el: HTMLElement): void {
 
   /** Cartelle di un giocatore (o del tabellone), oppure undefined se non le ha ancora. */
   const cardsOf = (name: string): Card[] | undefined =>
-    name === TABELLONE ? tabellone : state.assigned[name]?.map((n) => deck[n - 1])
+    name === hostName ? tabellone : state.assigned[name]?.map((n) => deck[n - 1])
   let timer = 0
   let notice = ''
   /** L'estrazione automatica è stata messa in pausa da una vincita. */
@@ -138,7 +138,7 @@ export function hostTombola(host: Host, el: HTMLElement): void {
     const prize = state.prize
     const out = new Set(state.drawn)
     const tombolaWinners = state.wins.find((w) => w.prize === TOMBOLA)?.names ?? []
-    const winners = [TABELLONE, ...Object.keys(state.assigned)]
+    const winners = [hostName, ...Object.keys(state.assigned)]
       .filter((name) => prize !== TOMBOLA + 1 || !tombolaWinners.includes(name))
       .filter((name) => cardsOf(name)?.some((card) => hasPrize(card, prize, out)))
     if (winners.length === 0) return
@@ -217,13 +217,14 @@ export function hostTombola(host: Host, el: HTMLElement): void {
         <h2>Giocatori</h2>
         ${
           players.length
-            ? `<ul class="players">${players
+            ? `<ul class="players"><li><span>${escapeHtml(hostName)}</span><small>tabellone</small></li>${players
                 .map(
                   (p) => `<li class="${p.connected ? '' : 'offline'}"><span>${escapeHtml(p.name)}</span>
                     <small>${state.assigned[p.name]?.length ? `cartell${state.assigned[p.name].length === 1 ? 'a' : 'e'} ${state.assigned[p.name].join(', ')}` : 'sta scegliendo…'}</small></li>`,
                 )
                 .join('')}</ul>`
-            : '<p class="muted">Nessun giocatore: fai entrare qualcuno con il codice.</p>'
+            : `<ul class="players"><li><span>${escapeHtml(hostName)}</span><small>tabellone</small></li></ul>
+               <p class="muted">Nessun altro giocatore: fai entrare qualcuno con il codice.</p>`
         }
         <button id="go" class="btn btn-wide" type="button">Inizia a estrarre</button>
         <p class="center"><button id="regen" class="link" type="button">Genera nuove cartelle</button></p>
@@ -273,7 +274,7 @@ export function hostTombola(host: Host, el: HTMLElement): void {
           ${assignedHtml(state)}
           ${
             playing || tieOpen(state)
-              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">Il tabellone dichiara ${state.prize >= 0 ? PRIZES[state.prize] : `${PRIZES[state.wins[state.wins.length - 1].prize]} (pari merito)`}</button>
+              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">${escapeHtml(hostName)} dichiara ${state.prize >= 0 ? PRIZES[state.prize] : `${PRIZES[state.wins[state.wins.length - 1].prize]} (pari merito)`} con il tabellone</button>
                  <p id="claim-msg" class="muted center"></p>`
               : ''
           }
@@ -312,7 +313,7 @@ export function hostTombola(host: Host, el: HTMLElement): void {
       if (!settings.audio && 'speechSynthesis' in window) speechSynthesis.cancel()
     })
     el.querySelector('#claim')?.addEventListener('click', () => {
-      const error = claim(TABELLONE, state.drawn)
+      const error = claim(hostName, state.drawn)
       if (error) el.querySelector('#claim-msg')!.textContent = error
     })
     el.querySelector('#again')?.addEventListener('click', () => start())

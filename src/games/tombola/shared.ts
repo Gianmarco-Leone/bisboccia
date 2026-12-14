@@ -3,8 +3,6 @@
 import { escapeHtml } from '../../util.ts'
 import { PRIZES, type Card } from './data.ts'
 
-export const TABELLONE = 'Tabellone'
-
 export interface Settings {
   /** Estrazione automatica accesa. */
   auto: boolean

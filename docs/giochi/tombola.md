@@ -4,8 +4,9 @@ Regole concordate con Gianmarco il 2026-12-14.
 
 ## Ruoli
 
-- **Host = tabellone.** Non ha cartelle proprie: le sue "cartelle" sono le 6
-  del tabellone (blocchi di 3 righe × 5 colonne: 1-5/11-15/21-25,
+- **Host = tabellone.** Chi crea la partita scrive il proprio nome (è una
+  persona e compare con quel nome nelle vincite). Non ha cartelle proprie: le
+  sue "cartelle" sono le 6 del tabellone (blocchi di 3 righe × 5 colonne: 1-5/11-15/21-25,
   6-10/16-20/26-30, e così via). Sul tabellone i numeri si segnano sempre da
   soli. Anche l'host può dichiarare le vincite.
 - **Giocatori**: entrando scelgono quante cartelle vogliono, da 1 a 6.

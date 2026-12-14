@@ -52,7 +52,7 @@ export function hostGame(host: Host, hostName: string | null, joinUrl: string): 
       hostProva(host, hostName, el)
       break
     case 'tombola':
-      hostTombola(host, el)
+      hostTombola(host, hostName ?? 'Tabellone', el)
       break
   }
 }

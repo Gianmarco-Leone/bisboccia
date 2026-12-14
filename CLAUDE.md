@@ -103,6 +103,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
 | 2026-12-14 | Ordine di lavoro: prima la Tombola, poi gli altri giochi. |
+| 2026-12-14 | Tombola: anche chi fa il tabellone scrive il proprio nome, perché è un giocatore a tutti gli effetti (vince con le 6 cartelle del tabellone). |
 | 2026-12-14 | Regole della Tombola concordate: vedi `docs/giochi/tombola.md`. Ogni gioco ha le sue regole in `docs/giochi/<gioco>.md`. |
 | 2026-12-14 | Si provano tutti e tre i giochi proposti da Claude: Quiz a squadre, Chi è più probabile che…, Disegna e indovina. |
 
