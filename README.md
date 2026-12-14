@@ -1,0 +1,147 @@
+# Bisboccia
+
+Giochi di gruppo peer-to-peer nel browser: l'host crea la partita, gli altri
+entrano con un codice o un QR.
+
+Non serve installare app né creare account: basta aprire il sito sul telefono,
+sul tablet o sul PC.
+
+## Come si gioca
+
+1. Una persona (l'host) apre il sito e sceglie un gioco.
+2. Sullo schermo dell'host compaiono un codice a 4 cifre e un QR code.
+3. Gli altri aprono il sito sul proprio dispositivo e inseriscono il codice,
+   oppure inquadrano il QR con la fotocamera.
+4. Quando ci sono tutti, l'host fa partire la partita.
+
+I dispositivi si parlano direttamente tra loro (WebRTC): non c'è un server che
+tiene i dati della partita.
+
+Se un telefono perde la connessione (per esempio perché lo schermo si spegne)
+si ricollega da solo; rientrando con lo stesso nome si ritrova il proprio posto.
+Si può entrare anche a partita già iniziata.
+
+### Giochi
+
+- **Prova connessione**: ognuno preme un'emoji e tutti gli schermi la vedono.
+  Serve a controllare che i dispositivi siano collegati.
+
+In arrivo: Tombola, Indovina la canzone, Undercover, Quiz a squadre,
+Chi è più probabile che…, Disegna e indovina.
+
+## Sviluppo in locale (Docker)
+
+In locale tutto gira in un container Docker: sul Mac non serve installare
+Node.js. In produzione il sito è su Vercel (vedi sotto).
+
+### Configurazione iniziale (una volta sola)
+
+1. Installa [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+   e aprilo: deve restare acceso mentre lavori (icona della balena nella barra
+   in alto).
+2. Clona il progetto:
+
+   ```bash
+   git clone https://github.com/Gianmarco-Leone/bisboccia.git
+   cd bisboccia
+   ```
+
+3. Avvia il container:
+
+   ```bash
+   docker compose up
+   ```
+
+   La prima volta Docker scarica l'immagine di Node e il container installa
+   le dipendenze: ci vuole qualche minuto. Quando nei log compare
+   `Local: http://localhost:5210/` il sito è pronto.
+4. Apri [http://localhost:5210](http://localhost:5210).
+
+Serve anche una connessione a internet, perché i dispositivi si trovano
+tramite il server pubblico di PeerJS.
+
+### Sviluppo di tutti i giorni
+
+1. Apri Docker Desktop e, nella cartella del progetto, avvia:
+
+   ```bash
+   docker compose up -d     # -d = in background, il terminale resta libero
+   ```
+
+2. Apri [http://localhost:5210](http://localhost:5210) e modifica i file con
+   il tuo editor. **Non serve rilanciare nessuna build**:
+   - le modifiche al CSS compaiono subito, senza ricaricare la pagina;
+   - le modifiche a TypeScript e HTML fanno ricaricare la pagina da sola.
+
+   Attenzione: quando la pagina si ricarica, la partita aperta in quella scheda
+   si chiude: l'host la ricrea e gli altri rientrano con il nuovo codice.
+3. Se c'è un errore di TypeScript o di sintassi, Vite lo mostra direttamente
+   nel browser e nei log (`docker logs bisboccia -f`).
+4. A fine lavoro:
+
+   ```bash
+   docker compose down
+   ```
+
+Dopo un `git pull` che ha cambiato `package.json`, basta riavviare con
+`docker compose down` e `docker compose up -d`: all'avvio il container
+reinstalla le dipendenze da solo.
+
+### Comandi utili Docker
+
+| Comando | Cosa fa |
+|---------|---------|
+| `docker compose up` | Avvia il server di sviluppo su `http://localhost:5210` mostrando i log. |
+| `docker compose up -d` | Come sopra, ma in background. |
+| `docker compose down` | Ferma e rimuove il container. |
+| `docker logs bisboccia -f` | Segue i log del container in tempo reale (`Ctrl+C` per uscire). |
+| `docker compose restart` | Riavvia il container (es. se qualcosa si è bloccato). |
+| `docker compose run --rm bisboccia npm run build` | Controlla i tipi TypeScript e crea la versione da pubblicare in `dist/`, come fa Vercel. |
+| `docker compose run --rm bisboccia npm install <pacchetto>` | Aggiunge una dipendenza (aggiorna `package.json` e `package-lock.json`); poi riavvia il container. |
+| `docker compose down -v` | Ferma il container e cancella anche il volume con `node_modules`: al prossimo avvio le dipendenze vengono reinstallate da zero. |
+
+### Se qualcosa non va
+
+- **Il browser non si aggiorna quando salvo un file**: ricarica la pagina a mano
+  una volta; se continua, riavvia con `docker compose restart`. Se il problema
+  resta, va attivato il controllo periodico dei file in Vite (`usePolling`).
+- **`Port 5210 is already in use`**: un altro programma usa la porta 5210.
+  Fermalo, oppure cambia `5210` nel `docker-compose.yml` (in tutti e tre i
+  punti).
+- **Errori strani sulle dipendenze**: `docker compose down -v` e poi
+  `docker compose up`.
+
+### Provare con più giocatori
+
+- **Sullo stesso computer**: apri il sito in più schede o finestre del browser.
+  Una fa da host, le altre entrano con il codice. Per simulare dispositivi
+  diversi conviene usare anche una finestra in incognito o un altro browser.
+- **Con il telefono** (telefono e Mac sulla stessa rete Wi-Fi):
+  1. trova l'indirizzo IP del Mac con `ipconfig getifaddr en0`
+     (es. `192.168.1.10`);
+  2. **anche sul Mac** apri il sito da `http://192.168.1.10:5210` e non da
+     `localhost`: il QR mostrato dall'host usa l'indirizzo della pagina, quindi
+     così punta all'indirizzo giusto;
+  3. dal telefono inquadra il QR, oppure apri lo stesso indirizzo e scrivi il
+     codice.
+
+  L'indirizzo "Network" che Vite stampa nei log è quello interno del
+  container: dal telefono non funziona, usa l'IP del Mac.
+
+## Pubblicazione su Vercel
+
+Il sito è statico ed è pubblicato su Vercel collegato a questo repository.
+
+Configurazione (una volta sola):
+
+1. Su [vercel.com](https://vercel.com) scegli **Add New → Project** e importa
+   il repository `bisboccia` da GitHub.
+2. Vercel riconosce Vite da solo: preset **Vite**, comando di build
+   `npm run build`, cartella di output `dist`. Non servono variabili d'ambiente.
+3. Premi **Deploy**.
+
+Da quel momento:
+
+- ogni push su `main` aggiorna il sito di produzione;
+- ogni altro branch o pull request riceve un indirizzo di anteprima, utile per
+  provare le modifiche dal telefono prima di unirle a `main`.
