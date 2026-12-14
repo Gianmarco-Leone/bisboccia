@@ -20,7 +20,7 @@ partita, gli altri entrano con un codice o un QR."
 - **Non dedurre: chiedere sempre prima.**
 - **Niente overengineering**: cose semplici e funzionanti. I framework si usano
   solo se servono davvero.
-- Questo file traccia tutte le decisioni e la lista delle cose da fare.
+- Questo file traccia regole e decisioni; `docs/ROADMAP.md` le cose da fare.
 - README.md contiene installazione, comandi e come si gioca. Va tenuto pulito.
 - Si risponde e si scrive in italiano (testi dell'interfaccia compresi).
 - **Commit e push li fa Gianmarco.** Claude, finite le modifiche, propone il
@@ -120,45 +120,8 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 - **Disegna e indovina**: uno disegna sul telefono, il disegno compare sugli
   altri schermi, chi indovina prende punti.
 
-## Domande aperte
+## Cose da fare
 
-Generali:
-- Prefisso degli ID PeerJS e gestione del caso (raro) in cui un codice a 4 cifre
-  è già occupato sul server pubblico.
-
-Tombola:
-- I numeri li estrae l'host premendo un bottone o escono da soli ogni tot secondi?
-- Le vincite (ambo, terna, quaterna, cinquina, tombola) vanno verificate
-  automaticamente o si dichiarano a voce?
-- Numero massimo di cartelle per giocatore.
-- Audio: voce sintetica del browser (gratis, qualità variabile) o file audio
-  registrati? Quale elenco della smorfia/tombola romana usare?
-
-Indovina la canzone:
-- Verificare che l'API di iTunes funzioni dal browser (CORS) e su Vercel.
-- Chi sceglie i brani: categorie già pronte (anni, generi) o l'host scrive un
-  artista/tema?
-- L'audio suona solo sul dispositivo host o su tutti?
-- La risposta si dice a voce (l'host giudica) o si scrive/sceglie sul telefono?
-
-Undercover:
-- Conferma delle regole e numero di undercover/Mr. White in base ai giocatori.
-- Votazione sul telefono o a voce? Elenco di coppie di parole in italiano da
-  preparare.
-
-## Da fare
-
-Sequenza concordata il 2026-12-14:
-
-- [x] Scheletro Vite + TypeScript vanilla, CLAUDE.md, README.md
-- [x] Home con card dei giochi, ricerca e bottone "Casuale"
-- [x] Connessione PeerJS: creazione partita, codice a 4 cifre, QR, ingresso, rientro
-- [x] Sala d'attesa e gioco "Prova connessione"
-- [x] Sviluppo locale con Docker
-- [x] Primi commit, divisi per parti (li fa Gianmarco)
-- [x] Revisione della grafica con Gianmarco (prima tornata)
-- [ ] Test di collegamento telefono ↔ Mac in locale
-- [ ] Commit e push della parte grafica
-- [ ] Configurare il progetto su Vercel
-- [ ] Provare il sito pubblico da PC e la connessione con il telefono
-- [ ] Scegliere il primo gioco vero e definirne le regole
+La lista delle cose da fare, i prossimi passi, le idee e le domande aperte sui
+giochi sono in [`docs/ROADMAP.md`](docs/ROADMAP.md). Va letta a inizio sessione
+insieme a questo file e aggiornata quando qualcosa si fa o si decide.

@@ -131,18 +131,45 @@ reinstalla le dipendenze da solo.
 
 ## Pubblicazione su Vercel
 
-Il sito è statico ed è pubblicato su Vercel collegato a questo repository.
+Il sito è statico e viene pubblicato gratis su [Vercel](https://vercel.com)
+con il piano **Hobby** (uso personale, nessuna carta di credito).
 
-Configurazione (una volta sola):
+### Configurazione (una volta sola)
 
-1. Su [vercel.com](https://vercel.com) scegli **Add New → Project** e importa
-   il repository `bisboccia` da GitHub.
-2. Vercel riconosce Vite da solo: preset **Vite**, comando di build
-   `npm run build`, cartella di output `dist`. Non servono variabili d'ambiente.
-3. Premi **Deploy**.
+1. Vai su [vercel.com/signup](https://vercel.com/signup), scegli
+   **Hobby** e registrati con **Continue with GitHub**.
+2. Quando Vercel chiede l'accesso a GitHub, installa la sua app e dai accesso
+   **solo al repository `bisboccia`** (opzione "Only select repositories").
+3. Dalla dashboard: **Add New… → Project**, poi **Import** accanto a
+   `bisboccia`.
+4. Controlla le impostazioni (Vercel le riconosce da solo):
+   - **Framework Preset**: Vite
+   - **Root Directory**: `./`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - **Environment Variables**: nessuna
+5. Premi **Deploy** e aspetta un minuto. Alla fine Vercel mostra l'indirizzo
+   pubblico, del tipo `https://bisboccia.vercel.app` (se il nome è già preso
+   aggiunge un suffisso).
 
-Da quel momento:
+### Come si aggiorna
 
-- ogni push su `main` aggiorna il sito di produzione;
-- ogni altro branch o pull request riceve un indirizzo di anteprima, utile per
+- Ogni `git push` su `main` pubblica in automatico la nuova versione.
+- Ogni altro branch riceve un indirizzo di **anteprima** tutto suo: utile per
   provare le modifiche dal telefono prima di unirle a `main`.
+- Lo stato delle pubblicazioni e gli eventuali errori di build si vedono nella
+  scheda **Deployments** del progetto su Vercel.
+
+Prima di fare push conviene controllare che la build passi anche in locale:
+
+```bash
+docker compose run --rm bisboccia npm run build
+```
+
+### Provare il sito pubblico
+
+1. Apri l'indirizzo di Vercel sul PC e crea una partita.
+2. Dal telefono inquadra il QR (qui funziona sempre, perché l'indirizzo è
+   pubblico) oppure apri lo stesso indirizzo e scrivi il codice.
+3. Non serve che telefono e PC siano sulla stessa rete: si può provare anche
+   con il telefono in 4G/5G.
