@@ -519,10 +519,26 @@ button.chip {
   gap: 1.5rem;
 }
 
+/* Sul tabellone (PC/tablet) la pagina si allarga per avere numeri grandi. */
+.page:has(.tb-layout) {
+  max-width: 1500px;
+}
+
 @media (min-width: 900px) {
   .tb-layout {
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: minmax(320px, 1fr) 2fr;
     align-items: start;
+  }
+  .tb-layout .tb-ball {
+    width: 6.5rem;
+    height: 6.5rem;
+    font-size: 3rem;
+  }
+  .tb-layout .tb-phrase {
+    font-size: 2rem;
+  }
+  .tb-layout .tb-num {
+    font-size: clamp(1rem, 1.9vw, 1.8rem);
   }
 }
 
@@ -547,7 +563,7 @@ button.chip {
 }
 
 .tb-phrase {
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -590,8 +606,8 @@ button.chip {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  font-size: clamp(0.7rem, 2.6vw, 1.1rem);
-  font-weight: 600;
+  font-size: clamp(0.8rem, 3.2vw, 1.3rem);
+  font-weight: 700;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -758,4 +774,44 @@ button.tb-cell {
 
 .tb-join {
   margin-top: 1rem;
+}
+
+/* Codice e QR dentro la Tombola, finché si può entrare */
+.tb-join {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.tb-join p {
+  margin: 0;
+}
+
+.tb-join .code {
+  font-size: clamp(2.2rem, 10vw, 3.2rem);
+}
+
+.tb-join-qr {
+  width: min(150px, 35vw);
+  height: auto;
+}
+
+/* Home: "Sei in una partita" */
+.rejoin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius);
+  background: var(--warning-bg);
 }

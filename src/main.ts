@@ -1,8 +1,25 @@
 import './style.css'
+import { loadClient, loadHost } from './session.ts'
+import { HOST_URL, resumeHost } from './screens/host.ts'
 import { showHome } from './screens/home.ts'
-import { showJoin } from './screens/join.ts'
+import { joinGame, showJoin } from './screens/join.ts'
 
-// Se si arriva dal QR code (es. /?code=1234) si va dritti all'ingresso in partita.
-const code = new URLSearchParams(location.search).get('code')
-if (code && /^\d{4}$/.test(code)) showJoin(code)
-else showHome()
+const params = new URLSearchParams(location.search)
+const code = params.get('code')
+const hostSession = loadHost()
+const clientSession = loadClient()
+
+if (location.search === HOST_URL && hostSession) {
+  // Refresh dell'host: la partita riprende da sola con lo stesso codice.
+  resumeHost(hostSession)
+} else if (code && /^\d{4}$/.test(code)) {
+  // Arrivo dal QR code (es. /?code=1234). Se ero già in questa partita rientro subito.
+  if (clientSession?.code === code) joinGame(code, clientSession.name)
+  else showJoin(code)
+} else {
+  showHome()
+}
+
+// "Indietro" e "avanti" del browser: ricarico la pagina, così le connessioni aperte si
+// chiudono e la partita salvata si riprende dalla home o con il refresh.
+window.addEventListener('popstate', () => location.reload())

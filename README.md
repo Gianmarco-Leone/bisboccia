@@ -19,7 +19,12 @@ tiene i dati della partita.
 
 Se un telefono perde la connessione (per esempio perché lo schermo si spegne)
 si ricollega da solo; rientrando con lo stesso nome si ritrova il proprio posto.
-Si può entrare anche a partita già iniziata.
+
+La partita è salvata sul dispositivo per 6 ore. Se l'host ricarica la pagina,
+la partita riprende da sola con lo stesso codice e i telefoni si ricollegano.
+Se l'host torna alla home con "indietro" e riapre lo stesso gioco, gli viene
+chiesto se continuare la partita. Un giocatore che torna alla home trova il
+bottone "Rientra".
 
 ### Giochi
 
@@ -27,10 +32,17 @@ Si può entrare anche a partita già iniziata.
   tablet), gli altri scelgono da 1 a 6 cartelle sul telefono, a caso o scegliendo
   il numero (le cartelle sono numerate da 1 a 90). Il tabellone
   estrae i numeri (a mano o in automatico ogni 5, 8 o 12 secondi) e una voce
-  li chiama con le frasi della tombola romana. Ognuno può segnare i numeri da
+  li chiama con le frasi della tombola romana. Si entra fino al primo numero
+  estratto: codice e QR restano sullo schermo del tabellone fino ad allora. Ognuno può segnare i numeri da
   solo o lasciarli segnare in automatico; quando fai ambo, terna, quaterna,
   cinquina o tombola premi il bottone in basso e il gioco controlla. Regole
   complete in [`docs/giochi/tombola.md`](docs/giochi/tombola.md).
+
+  La voce è quella del dispositivo del tabellone: nelle impostazioni si sceglie
+  dal menu "Voce" e si ascolta con "Prova". Per una voce più naturale su Mac e
+  iPhone/iPad scarica una voce italiana "Avanzata" o "Premium" (su Mac:
+  Impostazioni di Sistema → Accessibilità → Contenuti letti; su iPhone/iPad:
+  Impostazioni → Accessibilità → Contenuti letti → Voci), poi ricarica la pagina.
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
@@ -82,8 +94,8 @@ tramite il server pubblico di PeerJS.
    - le modifiche al CSS compaiono subito, senza ricaricare la pagina;
    - le modifiche a TypeScript e HTML fanno ricaricare la pagina da sola.
 
-   Attenzione: quando la pagina si ricarica, la partita aperta in quella scheda
-   si chiude: l'host la ricrea e gli altri rientrano con il nuovo codice.
+   Quando la pagina si ricarica, la partita aperta in quella scheda riprende
+   da sola con lo stesso codice.
 3. Se c'è un errore di TypeScript o di sintassi, Vite lo mostra direttamente
    nel browser e nei log (`docker logs bisboccia -f`).
 4. A fine lavoro:

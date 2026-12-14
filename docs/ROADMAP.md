@@ -55,9 +55,9 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [ ] Tombola: prova di Gianmarco con più dispositivi e correzioni
 - [ ] Tombola: rivedere le "frasi per famiglie"
 - [ ] Gli altri giochi, uno alla volta
-- [ ] La partita sopravvive al refresh della pagina dell'host: stesso codice,
-      stato salvato nel browser, i giocatori rientrano da soli. Non urgente:
-      prima di lasciare la pagina c'è già un avviso.
+- [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
+- [x] Tombola: voce migliore con menu "Voce" e "Prova", tabellone più grande,
+      ingresso solo fino al primo numero
 
 ## Idee
 

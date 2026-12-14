@@ -4,14 +4,16 @@
 import QRCode from 'qrcode'
 import type { Game } from '../games.ts'
 import type { Client, Host } from '../net.ts'
-import { escapeHtml, goHome, render } from '../util.ts'
+import { clearClient, clearHost } from '../session.ts'
+import { escapeHtml, goHome, joinUrl, render } from '../util.ts'
 import { clientProva, hostProva } from './prova.ts'
 import { clientTombola } from './tombola/client.ts'
 import { hostTombola } from './tombola/host.ts'
 
 /** Mostra il gioco sull'host. */
-export function hostGame(host: Host, hostName: string | null, joinUrl: string): void {
+export function hostGame(host: Host): void {
   const game = host.game
+  const hostName = host.hostName
   const app = render(`
     <div class="topbar">
       <span>${game.emoji} ${escapeHtml(game.title)}</span>
@@ -21,9 +23,9 @@ export function hostGame(host: Host, hostName: string | null, joinUrl: string): 
     <main id="game" class="page"></main>
   `)
 
-  // Il codice resta a portata di mano: si può entrare anche a partita iniziata.
+  // Il codice resta a portata di mano (la Tombola lo nasconde dal primo numero estratto).
   app.querySelector('#show-code')!.addEventListener('click', async () => {
-    const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 480 })
+    const qr = await QRCode.toDataURL(joinUrl(host.code), { margin: 1, width: 480 })
     const el = document.createElement('div')
     el.className = 'overlay'
     el.innerHTML = `
@@ -42,6 +44,7 @@ export function hostGame(host: Host, hostName: string | null, joinUrl: string): 
 
   app.querySelector('#exit')!.addEventListener('click', () => {
     if (!confirm('Vuoi chiudere la partita per tutti?')) return
+    clearHost()
     host.close()
     goHome()
   })
@@ -69,6 +72,7 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
   `)
   app.querySelector('#exit')!.addEventListener('click', () => {
     if (!confirm('Vuoi uscire dalla partita?')) return
+    clearClient()
     client.close()
     goHome()
   })

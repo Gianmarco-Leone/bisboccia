@@ -3,6 +3,7 @@
 
 import Peer, { type DataConnection } from 'peerjs'
 import type { Game } from './games.ts'
+import { saveHost } from './session.ts'
 
 /** Prefisso fisso del progetto, per non scontrarsi con altri siti sul server pubblico di PeerJS. */
 const PEER_PREFIX = 'bisboccia-q7m2x9-'
@@ -59,7 +60,8 @@ function sameName(a: string, b: string): boolean {
 interface HostPlayer {
   name: string
   deviceId: string
-  conn: DataConnection | null // null = l'host stesso
+  conn: DataConnection | null // null = l'host stesso, o giocatore non collegato
+  isHost: boolean
 }
 
 export class Host {
@@ -69,6 +71,7 @@ export class Host {
   private players: HostPlayer[] = []
   private lastSeen = new Map<DataConnection, number>()
   private timer = 0
+  private closed = false
 
   /** Chiamato ogni volta che la lista dei giocatori cambia. */
   onPlayers: (players: PlayerInfo[]) => void = () => {}
@@ -76,26 +79,45 @@ export class Host {
   onGameMessage: (from: string, data: unknown) => void = () => {}
   /** Chiamato quando un giocatore entra (anche se rientra). */
   onJoin: (name: string) => void = () => {}
+  /** Decide se un giocatore nuovo può entrare: restituisce il motivo del rifiuto, o null. */
+  canJoin: (name: string) => string | null = () => null
+  /** Stato del gioco da salvare con la partita (lo aggiorna il gioco, poi chiama `save()`). */
+  gameState: unknown = undefined
 
   readonly game: Game
 
   constructor(game: Game, hostName: string | null) {
     this.game = game
-    if (hostName) this.players.push({ name: hostName, deviceId: deviceId(), conn: null })
+    if (hostName) this.players.push({ name: hostName, deviceId: deviceId(), conn: null, isHost: true })
   }
 
-  /** Apre la partita e trova un codice libero. */
-  async open(): Promise<string> {
-    for (let attempt = 0; attempt < 10; attempt++) {
-      const code = randomCode()
+  get hostName(): string | null {
+    return this.players.find((p) => p.isHost)?.name ?? null
+  }
+
+  /** Rimette i giocatori di una partita salvata, scollegati finché non rientrano. */
+  restore(players: { name: string; deviceId: string }[]): void {
+    for (const p of players) this.players.push({ ...p, conn: null, isHost: false })
+  }
+
+  /**
+   * Apre la partita. Senza `code` cerca un codice libero; con `code` riapre quella
+   * partita, riprovando per un po' se il codice risulta ancora occupato (dopo un
+   * refresh il server di PeerJS può metterci qualche secondo a liberarlo).
+   */
+  async open(code?: string): Promise<string> {
+    for (let attempt = 0; attempt < (code ? 20 : 10); attempt++) {
+      const tryCode = code ?? randomCode()
       try {
-        this.peer = await openPeer(PEER_PREFIX + code)
-        this.code = code
+        this.peer = await openPeer(PEER_PREFIX + tryCode)
+        this.code = tryCode
         this.listen()
-        return code
+        this.save()
+        return tryCode
       } catch (err) {
         if ((err as { type?: string }).type !== 'unavailable-id') throw err
-        // Codice già usato da un'altra partita: ne provo un altro.
+        // Codice occupato: con un codice nuovo ne provo un altro, altrimenti aspetto e riprovo.
+        if (code) await new Promise((r) => setTimeout(r, 2000))
       }
     }
     throw new Error('Nessun codice libero trovato')
@@ -104,14 +126,28 @@ export class Host {
   get playerList(): PlayerInfo[] {
     return this.players.map((p) => ({
       name: p.name,
-      connected: p.conn === null || p.conn.open,
-      isHost: p.conn === null,
+      connected: p.isHost || !!p.conn?.open,
+      isHost: p.isHost,
     }))
   }
 
   start(): void {
     this.started = true
     this.broadcast({ type: 'started' })
+    this.save()
+  }
+
+  /** Salva la partita sul dispositivo, per riprenderla dopo un refresh. */
+  save(): void {
+    if (this.closed) return // partita chiusa con "Esci": non va più salvata
+    saveHost({
+      gameId: this.game.id,
+      code: this.code,
+      hostName: this.hostName,
+      players: this.players.filter((p) => !p.isHost).map((p) => ({ name: p.name, deviceId: p.deviceId })),
+      started: this.started,
+      game: this.gameState,
+    })
   }
 
   /** Manda un messaggio di gioco a tutti i giocatori collegati. */
@@ -126,6 +162,7 @@ export class Host {
   }
 
   close(): void {
+    this.closed = true
     clearInterval(this.timer)
     this.peer?.destroy()
   }
@@ -179,19 +216,21 @@ export class Host {
 
     const existing = this.players.find((p) => sameName(p.name, name))
     if (existing) {
-      if (existing.conn === null) return reject('Questo nome è già usato da chi ha creato la partita.')
-      if (existing.conn.open && existing.deviceId !== device) {
+      if (existing.isHost) return reject('Questo nome è già usato da chi ha creato la partita.')
+      if (existing.conn?.open && existing.deviceId !== device) {
         return reject('Questo nome è già usato da un altro giocatore. Scegline un altro.')
       }
       // Rientro: lo stesso giocatore si ricollega e riprende il suo posto.
-      if (existing.conn !== conn) existing.conn.close()
+      if (existing.conn && existing.conn !== conn) existing.conn.close()
       existing.conn = conn
       existing.deviceId = device
     } else {
       if (this.players.length >= this.game.maxPlayers) {
         return reject(`La partita è piena (massimo ${this.game.maxPlayers} giocatori).`)
       }
-      this.players.push({ name, deviceId: device, conn })
+      const reason = this.canJoin(name)
+      if (reason) return reject(reason)
+      this.players.push({ name, deviceId: device, conn, isHost: false })
     }
 
     const player = existing ?? this.players[this.players.length - 1]
@@ -209,6 +248,7 @@ export class Host {
     const players = this.playerList
     this.broadcast({ type: 'players', players })
     this.onPlayers(players)
+    this.save()
   }
 
   private broadcast(msg: HostMessage): void {

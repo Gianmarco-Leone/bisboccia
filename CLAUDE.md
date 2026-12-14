@@ -48,10 +48,12 @@ partita, gli altri entrano con un codice o un QR."
 
 ```
 src/
-  main.ts            avvio: home, oppure ingresso diretto se l'URL ha ?code=1234
+  main.ts            avvio: home, ingresso se l'URL ha ?code=1234, ripresa dell'host con ?partita=host
   games.ts           elenco dei giochi (titolo, emoji, descrizione, giocatori min/max)
   net.ts             connessione PeerJS: classi Host e Client, messaggi, ping
   util.ts            piccole funzioni comuni (render, nome salvato, uscita)
+  session.ts         partita salvata nel browser (host e giocatore), valida 6 ore
+  voice.ts           voce italiana (Web Speech API): scelta della voce migliore, lettura
   style.css          tutto lo stile
   screens/           home, creazione partita e sala d'attesa (host), ingresso (giocatori)
   games/index.ts     cornice comune dei giochi (barra in alto, uscita)
@@ -82,7 +84,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Numero di giocatori: minimo 1 (solo nei giochi che lo permettono, utile per i test), massimo definito per ogni gioco con un tetto generale di 12 (per ora). |
 | 2026-12-14 | Il ruolo dell'host dipende dal gioco: nella Tombola è il tabellone ed è un giocatore a tutti gli effetti; in Indovina la canzone fa da schermo (brano, chi ha indovinato, punteggi a lato). |
 | 2026-12-14 | Flusso: scelta del gioco, sala d'attesa con codice + QR e lista dei giocatori, ognuno inserisce il proprio nome, l'host preme "Inizia". |
-| 2026-12-14 | Si può entrare anche a partita iniziata: in Tombola, Quiz, Chi è più probabile e Disegna e indovina si entra subito (nella Tombola i numeri già usciti vengono segnati in automatico, nei giochi a punti si parte da zero); in Undercover si aspetta il round successivo. |
+| 2026-12-14 | Si può entrare anche a partita iniziata (nella Tombola poi cambiato: solo fino al primo numero, vedi sotto): in Tombola, Quiz, Chi è più probabile e Disegna e indovina si entra subito (nella Tombola i numeri già usciti vengono segnati in automatico, nei giochi a punti si parte da zero); in Undercover si aspetta il round successivo. |
 | 2026-12-14 | Chi perde la connessione e rientra con lo stesso nome ritrova il proprio stato (cartelle, punti). |
 | 2026-12-14 | Ambiente di sviluppo: **Docker** (Gianmarco non vuole Node sul Mac). Solo `docker-compose.yml` con il servizio `bisboccia` su `node:22-alpine`, senza Dockerfile; cartella montata in `/app` e `node_modules` in un volume anonimo; Vite sulla porta **5210** (5173 e 5203 sono usate da altri progetti, evitare le 51xx). Produzione: Vercel. |
 | 2026-12-14 | Test dal telefono: si apre il sito anche sul Mac da `http://<IP del Mac>:5210` (non `localhost`), così il QR punta all'indirizzo giusto. |
@@ -98,7 +100,10 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | ID PeerJS dell'host: `bisboccia-q7m2x9-<codice>`. Se il codice è già occupato sul server pubblico l'host ne prova un altro (fino a 10 tentativi). |
 | 2026-12-14 | Il giocatore è riconosciuto dal nome (senza distinzione tra maiuscole e minuscole) più un identificativo del dispositivo salvato nel browser. Stesso nome da un altro dispositivo mentre il primo è collegato: rifiutato. |
 | 2026-12-14 | Host e giocatori si scambiano un "ping" ogni 4 secondi; dopo 15 secondi di silenzio la connessione è considerata persa. Il giocatore si ricollega da solo (ogni 3 secondi e quando il telefono si riaccende). |
-| 2026-12-14 | Durante la partita l'host può rimostrare codice e QR dalla barra in alto. Chiudere o ricaricare la pagina dell'host chiede conferma, perché la partita vive solo lì. |
+| 2026-12-14 | Durante la partita l'host può rimostrare codice e QR dalla barra in alto (nella Tombola solo fino al primo numero estratto). |
+| 2026-12-14 | La partita è salvata nel browser per 6 ore (`src/session.ts`), sia sull'host sia sul giocatore. Refresh dell'host: riprende da solo con lo stesso codice (pagina `?partita=host`; se il codice risulta ancora occupato riprova per circa 40 secondi) e i giocatori si ricollegano da soli. "Indietro" del browser: si torna alla home; riaprendo lo stesso gioco l'host sceglie "Continua" o "Nuova partita"; aprendo un gioco diverso la partita salvata si cancella. Il giocatore che ricarica rientra da solo; in home vede "Sei in una partita: Rientra". "Esci" e "Annulla" cancellano la partita salvata. Non c'è più l'avviso prima di chiudere la pagina. |
+| 2026-12-14 | Tombola: si entra solo fino al primo numero estratto; chi era già in partita può sempre rientrare. Vale solo per la Tombola (ogni gioco decide con `host.canJoin`). |
+| 2026-12-14 | Voce: si usa la migliore voce italiana del dispositivo (Premium/Avanzata/Natural prima delle base), un po' più lenta; menu "Voce" con "Prova" nelle impostazioni della Tombola, scelta salvata nel browser. Niente voci esterne a pagamento. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |

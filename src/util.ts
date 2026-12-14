@@ -24,18 +24,12 @@ export function cleanName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').slice(0, 20)
 }
 
-const guard = (e: BeforeUnloadEvent) => e.preventDefault()
-
-/** Chiede conferma prima di chiudere o ricaricare la pagina (es. l'host durante una partita). */
-export function setLeaveGuard(on: boolean): void {
-  // In sviluppo Vite ricarica la pagina da solo a ogni modifica: niente conferma.
-  if (import.meta.env.DEV) return
-  if (on) window.addEventListener('beforeunload', guard)
-  else window.removeEventListener('beforeunload', guard)
+/** Indirizzo per entrare in una partita (anche dentro il QR code). */
+export function joinUrl(code: string): string {
+  return `${location.origin}${location.pathname}?code=${code}`
 }
 
 /** Torna alla home ricaricando la pagina, così si riparte da uno stato pulito. */
 export function goHome(): void {
-  setLeaveGuard(false)
   location.href = location.pathname
 }

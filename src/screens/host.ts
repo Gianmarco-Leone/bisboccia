@@ -1,15 +1,56 @@
 import QRCode from 'qrcode'
-import type { Game } from '../games.ts'
+import { findGame, type Game } from '../games.ts'
 import { Host } from '../net.ts'
-import { cleanName, escapeHtml, goHome, render, saveName, savedName, setLeaveGuard } from '../util.ts'
+import { clearHost, loadHost, type HostSession } from '../session.ts'
+import { cleanName, escapeHtml, goHome, joinUrl, render, saveName, savedName } from '../util.ts'
 import { hostGame } from '../games/index.ts'
 import { showHome } from './home.ts'
 import { playersHtml } from './players.ts'
 
+/** Indirizzo della pagina dell'host: ricaricandola la partita riprende da sola. */
+export const HOST_URL = '?partita=host'
+
+/**
+ * Apertura di un gioco dalla home. Se su questo dispositivo c'è già una partita dello
+ * stesso gioco chiede se continuarla; se è di un altro gioco la cancella.
+ */
+export function openGame(game: Game): void {
+  const session = loadHost()
+  if (!session || session.gameId !== game.id) {
+    clearHost()
+    showHostSetup(game)
+    return
+  }
+
+  const el = document.createElement('div')
+  el.className = 'overlay'
+  el.innerHTML = `
+    <div class="overlay-box center">
+      <h2>${game.emoji} Partita in corso</h2>
+      <p>C'è una partita di ${escapeHtml(game.title)} in corso (codice <strong>${session.code}</strong>). Continuarla?</p>
+      <div class="row center">
+        <button id="new" class="btn btn-secondary" type="button">Nuova partita</button>
+        <button id="continue" class="btn" type="button">Continua</button>
+      </div>
+    </div>
+  `
+  el.querySelector('#continue')!.addEventListener('click', () => {
+    el.remove()
+    history.pushState(null, '', HOST_URL)
+    resumeHost(session)
+  })
+  el.querySelector('#new')!.addEventListener('click', () => {
+    el.remove()
+    clearHost()
+    showHostSetup(game)
+  })
+  document.body.append(el)
+}
+
 /** Primo passo dell'host: se il gioco lo prevede chiede il nome, poi apre la partita. */
-export function showHostSetup(game: Game): void {
+function showHostSetup(game: Game): void {
   if (!game.hostPlays) {
-    openLobby(game, null)
+    newGame(game, null)
     return
   }
 
@@ -32,11 +73,11 @@ export function showHostSetup(game: Game): void {
     const name = cleanName(input.value)
     if (!name) return input.focus()
     saveName(name)
-    openLobby(game, name)
+    newGame(game, name)
   })
 }
 
-async function openLobby(game: Game, hostName: string | null): Promise<void> {
+async function newGame(game: Game, hostName: string | null): Promise<void> {
   render(`
     <main class="page narrow center">
       <h1>${game.emoji} ${escapeHtml(game.title)}</h1>
@@ -59,12 +100,60 @@ async function openLobby(game: Game, hostName: string | null): Promise<void> {
     app.querySelector('button')!.addEventListener('click', showHome)
     return
   }
+  // Con "indietro" si torna alla home; ricaricando, la partita riprende.
+  history.pushState(null, '', HOST_URL)
+  enter(host)
+}
 
-  // Avviso prima di chiudere o ricaricare: la partita vive solo su questo dispositivo.
-  setLeaveGuard(true)
+/** Riapre la partita salvata con lo stesso codice: i giocatori rientrano da soli. */
+export async function resumeHost(session: HostSession): Promise<void> {
+  const game = findGame(session.gameId)
+  if (!game) {
+    clearHost()
+    showHome()
+    return
+  }
+  render(`
+    <main class="page narrow center">
+      <h1>${game.emoji} ${escapeHtml(game.title)}</h1>
+      <p class="muted">Riapro la partita ${session.code}…</p>
+    </main>
+  `)
 
-  const joinUrl = `${location.origin}${location.pathname}?code=${host.code}`
-  const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 480 })
+  const host = new Host(game, session.hostName)
+  host.restore(session.players)
+  host.started = session.started
+  host.gameState = session.game
+  try {
+    await host.open(session.code)
+  } catch {
+    host.close()
+    const app = render(`
+      <main class="page narrow center">
+        <h1>Ops!</h1>
+        <p>Non riesco a riaprire la partita ${session.code}. Controlla la connessione a internet e riprova.</p>
+        <div class="row center">
+          <button id="home" class="btn btn-secondary" type="button">Torna alla home</button>
+          <button id="retry" class="btn" type="button">Riprova</button>
+        </div>
+      </main>
+    `)
+    app.querySelector('#retry')!.addEventListener('click', () => resumeHost(session))
+    app.querySelector('#home')!.addEventListener('click', goHome)
+    return
+  }
+  enter(host)
+}
+
+function enter(host: Host): void {
+  if (host.started) hostGame(host)
+  else showLobby(host)
+}
+
+/** Sala d'attesa: codice, QR e giocatori che entrano. */
+async function showLobby(host: Host): Promise<void> {
+  const game = host.game
+  const qr = await QRCode.toDataURL(joinUrl(host.code), { margin: 1, width: 480 })
   const isLocalhost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 
   const app = render(`
@@ -103,12 +192,13 @@ async function openLobby(game: Game, hostName: string | null): Promise<void> {
 
   app.querySelector('#cancel')!.addEventListener('click', () => {
     if (!confirm('Vuoi chiudere la partita?')) return
+    clearHost()
     host.close()
     goHome()
   })
 
   startBtn.addEventListener('click', () => {
     host.start()
-    hostGame(host, hostName, joinUrl)
+    hostGame(host)
   })
 }

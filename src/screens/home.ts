@@ -1,10 +1,12 @@
 import { GAMES, TEST_GAME, type Game } from '../games.ts'
 import { escapeHtml, render } from '../util.ts'
-import { showHostSetup } from './host.ts'
-import { showJoin } from './join.ts'
+import { loadClient } from '../session.ts'
+import { openGame } from './host.ts'
+import { joinGame, showJoin } from './join.ts'
 
 export function showHome(): void {
   history.replaceState(null, '', location.pathname)
+  const playing = loadClient()
 
   const app = render(`
     <main class="page">
@@ -12,6 +14,15 @@ export function showHome(): void {
         <h1>Bisboccia</h1>
         <p class="tagline">La festa è pronta, mancano solo i giocatori.</p>
       </header>
+
+      ${
+        playing
+          ? `<div class="rejoin">
+              <span>Sei in una partita (codice <strong>${playing.code}</strong>)</span>
+              <button id="rejoin" class="btn btn-small" type="button">Rientra</button>
+            </div>`
+          : ''
+      }
 
       <div class="toolbar">
         <input id="search" class="input" type="search" placeholder="Cerca un gioco…" autocomplete="off">
@@ -50,7 +61,7 @@ export function showHome(): void {
   cards.addEventListener('click', (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-game]')
     const game = GAMES.find((g) => g.id === card?.dataset.game)
-    if (game?.ready) showHostSetup(game)
+    if (game?.ready) openGame(game)
   })
 
   // "Casuale" sceglie solo tra i giochi pronti; se non ce ne sono resta disattivato.
@@ -59,10 +70,11 @@ export function showHome(): void {
   randomBtn.disabled = ready.length === 0
   if (ready.length === 0) randomBtn.title = 'Ancora nessun gioco disponibile'
   randomBtn.addEventListener('click', () => {
-    showHostSetup(ready[Math.floor(Math.random() * ready.length)])
+    openGame(ready[Math.floor(Math.random() * ready.length)])
   })
 
-  app.querySelector('#test')!.addEventListener('click', () => showHostSetup(TEST_GAME))
+  app.querySelector('#test')!.addEventListener('click', () => openGame(TEST_GAME))
+  app.querySelector('#rejoin')?.addEventListener('click', () => joinGame(playing!.code, playing!.name))
 
   const codeInput = app.querySelector<HTMLInputElement>('#code')!
   codeInput.addEventListener('input', () => {

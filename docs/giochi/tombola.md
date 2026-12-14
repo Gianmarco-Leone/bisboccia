@@ -11,6 +11,17 @@ Regole concordate con Gianmarco il 2026-12-14.
   soli. Anche l'host può dichiarare le vincite.
 - **Giocatori**: entrando scelgono quante cartelle vogliono, da 1 a 6.
 
+## Ingresso
+
+- Si entra solo **fino al primo numero estratto**. Fino ad allora il
+  tabellone mostra codice e QR (nelle impostazioni e sopra l'estrazione); dopo
+  il primo numero spariscono e chi prova a entrare legge "La partita è già
+  iniziata: non si può più entrare."
+- Chi era già in partita e ha perso la connessione può sempre rientrare.
+- Chi entra prima del primo numero sceglie le cartelle tra quelle libere.
+- Con "Rigioca uguale" o "Cambia configurazione" si riapre l'ingresso fino al
+  primo numero della nuova partita.
+
 ## Cartelle
 
 - Cartelle classiche: 3 righe × 9 colonne, 15 numeri, 5 per riga; la colonna
@@ -49,7 +60,7 @@ Regole concordate con Gianmarco il 2026-12-14.
   qualsiasi momento durante la partita (es. passare a manuale per correggere).
 - In manuale si tocca la casella per segnarla o togliere il segno.
 - Per le vincite conta solo quello che è segnato **e** già estratto.
-- Chi entra a partita iniziata trova già segnati i numeri usciti.
+- Chi rientra dopo una disconnessione ritrova i suoi segni.
 
 ## Vincite
 
@@ -102,6 +113,10 @@ Si scelgono prima di iniziare e si possono cambiare tra una partita e l'altra
 
 - Solo sull'host, attivabile/disattivabile. Usa la voce del browser (Web
   Speech API, gratuita, già presente nei dispositivi).
+- Il gioco sceglie la voce italiana migliore del dispositivo (le voci
+  "Premium", "Avanzata", "Natural" prima di quelle base) e parla un po' più
+  lentamente del normale. Nelle impostazioni c'è il menu **Voce** per
+  cambiarla e il bottone **Prova**; la scelta resta salvata sul dispositivo.
 - A ogni estrazione dice il numero e la frase, es. "Quarantasette. Morto che
   parla."
 

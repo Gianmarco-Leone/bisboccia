@@ -1,8 +1,10 @@
 // Tombola, lato host: il tabellone. Tiene lo stato della partita, estrae i numeri,
 // controlla le vincite e manda lo stato a tutti i giocatori.
 
+import QRCode from 'qrcode'
 import type { Host } from '../../net.ts'
-import { escapeHtml } from '../../util.ts'
+import { escapeHtml, joinUrl } from '../../util.ts'
+import { chooseVoice, currentVoice, italianVoices, onVoicesReady, speak, stopSpeaking, unlockSpeech } from '../../voice.ts'
 import { DEFAULT_SEED, PRIZES, TOMBOLA, frase, generateDeck, hasPrize, randomSeed, tabelloneCards, type Card } from './data.ts'
 import {
   assignedHtml,
@@ -22,6 +24,13 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
   const state: PublicState = { phase: 'setup', drawn: [], phrase: '', prize: 0, wins: [], ties: 'all', assigned: {} }
   const tabellone = tabelloneCards()
 
+  // Partita ripresa dopo un refresh: riparto dallo stato salvato, con l'estrazione automatica ferma.
+  const saved = host.gameState as { settings: Settings; state: PublicState } | undefined
+  if (saved) {
+    Object.assign(settings, saved.settings, { auto: false })
+    Object.assign(state, saved.state)
+  }
+
   // Mazzo di 90 cartelle numerate. "Genera nuove cartelle" cambia il seme, che resta
   // salvato su questo dispositivo per le partite successive.
   const SEED_KEY = 'bisboccia-tombola-seme'
@@ -37,6 +46,15 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
 
   const lastPrize = () => (settings.tombolino ? TOMBOLA + 1 : TOMBOLA)
 
+  // Si entra solo fino al primo numero estratto; chi era già in partita può sempre rientrare.
+  const entryOpen = () => state.phase === 'setup' || state.drawn.length === 0
+  host.canJoin = () => (entryOpen() ? null : 'La partita è già iniziata: non si può più entrare.')
+  let qr = ''
+  QRCode.toDataURL(joinUrl(host.code), { margin: 1, width: 480 }).then((url) => {
+    qr = url
+    draw()
+  })
+
   // --- Invio dello stato ----------------------------------------------------
 
   const sendTo = (name: string) => {
@@ -47,6 +65,8 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
   const sync = () => {
     state.ties = settings.ties
     for (const p of host.playerList) if (!p.isHost) sendTo(p.name)
+    host.gameState = { settings, state }
+    host.save()
     draw()
   }
 
@@ -67,7 +87,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     state.phrase = frase(n, settings.family)
     notice = ''
     paused = false
-    speak(`${n}. ${state.phrase}`, true)
+    say(`${n}. ${state.phrase}`, true)
     if (state.drawn.length === 90) {
       state.phase = 'ended'
       setAuto(false)
@@ -147,7 +167,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
   }
 
   const announce = (prize: number, name: string) => {
-    speak(`${PRIZES[prize]} per ${name}!`, false)
+    say(`${PRIZES[prize]} per ${name}!`, false)
     notice = `🎉 ${PRIZES[prize]} per ${name}!${paused ? ' Estrazione automatica in pausa: riattivala quando volete.' : ''}`
     sync()
   }
@@ -195,12 +215,27 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
   const draw = () => {
     if (state.phase === 'setup') drawSetup()
     else drawGame()
+    document.querySelector<HTMLElement>('#show-code')!.hidden = !entryOpen()
   }
+
+  /** Codice e QR per entrare, finché si può. */
+  const joinHtml = () =>
+    entryOpen()
+      ? `<div class="tb-join">
+          ${qr ? `<img class="tb-join-qr" src="${qr}" alt="QR code per entrare nella partita">` : ''}
+          <div>
+            <p>Per entrare: codice</p>
+            <div class="code">${host.code}</div>
+            <p class="muted">Si può entrare fino al primo numero estratto.</p>
+          </div>
+        </div>`
+      : ''
 
   const drawSetup = () => {
     const players = host.playerList.filter((p) => !p.isHost)
     el.innerHTML = `
       <div class="narrow">
+        ${joinHtml()}
         <h2>Impostazioni</h2>
         <div class="tb-settings">
           <label>Più vincitori sullo stesso numero
@@ -212,6 +247,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
           <label class="check"><input id="tombolino" type="checkbox" ${settings.tombolino ? 'checked' : ''}> Tombolino (seconda tombola)</label>
           <label class="check"><input id="family" type="checkbox" ${settings.family ? 'checked' : ''}> Frasi per famiglie</label>
           <label class="check"><input id="audio" type="checkbox" ${settings.audio ? 'checked' : ''}> Voce che chiama i numeri</label>
+          ${voiceSelectHtml()}
           <label class="check"><input id="autoWins" type="checkbox" ${settings.autoWins ? 'checked' : ''}> Vincite automatiche (il tabellone controlla da solo le cartelle)</label>
         </div>
         <h2>Giocatori</h2>
@@ -232,12 +268,21 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     `
     el.querySelector<HTMLSelectElement>('#ties')!.onchange = (e) => {
       settings.ties = (e.target as HTMLSelectElement).value as Settings['ties']
+      sync()
     }
     for (const key of ['tombolino', 'family', 'audio', 'autoWins'] as const) {
       el.querySelector<HTMLInputElement>(`#${key}`)!.onchange = (e) => {
         settings[key] = (e.target as HTMLInputElement).checked
+        sync()
       }
     }
+    el.querySelector<HTMLSelectElement>('#voice')?.addEventListener('change', (e) => {
+      chooseVoice((e.target as HTMLSelectElement).value)
+    })
+    el.querySelector('#voice-test')?.addEventListener('click', () => {
+      unlockSpeech()
+      speak(`47. ${frase(47, settings.family)}`, true)
+    })
     el.querySelector('#go')!.addEventListener('click', () => {
       unlockSpeech()
       start()
@@ -256,6 +301,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     el.innerHTML = `
       <div class="tb-layout">
         <section>
+          ${joinHtml()}
           ${lastNumberHtml(state)}
           ${
             playing
@@ -306,11 +352,13 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     })
     el.querySelector<HTMLSelectElement>('#interval')?.addEventListener('change', (e) => {
       settings.interval = Number((e.target as HTMLSelectElement).value) as Settings['interval']
+      host.save()
       scheduleAuto()
     })
     el.querySelector<HTMLInputElement>('#audio')?.addEventListener('change', (e) => {
       settings.audio = (e.target as HTMLInputElement).checked
-      if (!settings.audio && 'speechSynthesis' in window) speechSynthesis.cancel()
+      host.save()
+      if (!settings.audio) stopSpeaking()
     })
     el.querySelector('#claim')?.addEventListener('click', () => {
       const error = claim(hostName, state.drawn)
@@ -323,25 +371,29 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     })
   }
 
-  // --- Voce -------------------------------------------------------------------
-
-  const speak = (text: string, interrupt: boolean) => {
-    if (!settings.audio || !('speechSynthesis' in window)) return
-    if (interrupt) speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'it-IT'
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('it'))
-    if (voice) u.voice = voice
-    speechSynthesis.speak(u)
+  const say = (text: string, interrupt: boolean) => {
+    if (settings.audio) speak(text, interrupt)
   }
 
+  // Le voci possono arrivare dopo: ridisegno le impostazioni per mostrarle.
+  onVoicesReady(() => {
+    if (state.phase === 'setup') draw()
+  })
   sync()
 }
 
-/** Su iPhone la voce funziona solo se la prima frase parte da un tocco dell'utente. */
-function unlockSpeech(): void {
-  if (!('speechSynthesis' in window) || unlocked) return
-  unlocked = true
-  speechSynthesis.speak(new SpeechSynthesisUtterance(''))
+/** Menu per scegliere la voce italiana, con bottone di prova. */
+function voiceSelectHtml(): string {
+  const voices = italianVoices()
+  if (voices.length === 0) return '<p class="muted">Su questo dispositivo non ci sono voci italiane.</p>'
+  const current = currentVoice()
+  return `
+    <label>Voce
+      <span class="row">
+        <select id="voice" class="input input-inline">
+          ${voices.map((v) => `<option value="${escapeHtml(v.voiceURI)}" ${v === current ? 'selected' : ''}>${escapeHtml(v.name)}</option>`).join('')}
+        </select>
+        <button id="voice-test" class="btn btn-secondary btn-small" type="button">Prova</button>
+      </span>
+    </label>`
 }
-let unlocked = false

@@ -1,12 +1,13 @@
 import { findGame } from '../games.ts'
 import { Client, type HostMessage, type PlayerInfo } from '../net.ts'
+import { clearClient, saveClient } from '../session.ts'
 import { cleanName, escapeHtml, goHome, render, saveName, savedName } from '../util.ts'
 import { clientGame } from '../games/index.ts'
 import { playersHtml } from './players.ts'
 
 /** Schermata di ingresso: il giocatore scrive (o conferma) codice e nome. */
 export function showJoin(code: string, error = ''): void {
-  history.replaceState(null, '', `${location.pathname}?code=${code}`)
+  setUrl(code)
 
   const app = render(`
     <main class="page narrow">
@@ -40,7 +41,16 @@ export function showJoin(code: string, error = ''): void {
   })
 }
 
-async function joinGame(code: string, name: string): Promise<void> {
+/** Mette il codice nell'indirizzo: ricaricando si rientra, con "indietro" si torna alla home. */
+function setUrl(code: string): void {
+  const url = `${location.pathname}?code=${code}`
+  if (location.search === `?code=${code}`) history.replaceState(null, '', url)
+  else history.pushState(null, '', url)
+}
+
+/** Entra (o rientra) nella partita con questo codice e questo nome. */
+export async function joinGame(code: string, name: string): Promise<void> {
+  setUrl(code)
   render(`
     <main class="page narrow center">
       <h1>Mi collego…</h1>
@@ -56,11 +66,13 @@ async function joinGame(code: string, name: string): Promise<void> {
   client.onMessage = (msg: HostMessage) => {
     switch (msg.type) {
       case 'rejected':
+        clearClient()
         client.close()
         showJoin(code, msg.reason)
         break
       case 'welcome':
         gameId = msg.gameId
+        saveClient({ code, name })
         hideLost()
         // Se sono rientrato e il gioco è già aperto non ridisegno lo schermo.
         if (msg.started) {
@@ -105,6 +117,7 @@ async function joinGame(code: string, name: string): Promise<void> {
       </main>
     `)
     app.querySelector('.link')!.addEventListener('click', () => {
+      clearClient()
       client.close()
       goHome()
     })
@@ -137,6 +150,7 @@ async function joinGame(code: string, name: string): Promise<void> {
     await client.connect()
   } catch (err) {
     const notFound = (err as Error).message === 'not-found'
+    if (notFound) clearClient()
     showJoin(
       code,
       notFound
@@ -160,7 +174,10 @@ function showLost(retry: () => void): void {
     </div>
   `
   el.querySelector('.btn')!.addEventListener('click', retry)
-  el.querySelector('.link')!.addEventListener('click', goHome)
+  el.querySelector('.link')!.addEventListener('click', () => {
+    clearClient()
+    goHome()
+  })
   document.body.append(el)
 }
 
