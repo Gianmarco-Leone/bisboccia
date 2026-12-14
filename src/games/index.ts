@@ -1,0 +1,78 @@
+// Cornice comune dei giochi: barra in alto con nome del gioco, codice e uscita.
+// Ogni gioco disegna il proprio contenuto dentro #game.
+
+import QRCode from 'qrcode'
+import type { Game } from '../games.ts'
+import type { Client, Host } from '../net.ts'
+import { escapeHtml, goHome, render } from '../util.ts'
+import { clientProva, hostProva } from './prova.ts'
+
+/** Mostra il gioco sull'host. */
+export function hostGame(host: Host, hostName: string | null, joinUrl: string): void {
+  const game = host.game
+  const app = render(`
+    <div class="topbar">
+      <span>${game.emoji} ${escapeHtml(game.title)}</span>
+      <button id="show-code" class="chip" type="button">Codice ${host.code}</button>
+      <button id="exit" class="link" type="button">Esci</button>
+    </div>
+    <main id="game" class="page"></main>
+  `)
+
+  // Il codice resta a portata di mano: si può entrare anche a partita iniziata.
+  app.querySelector('#show-code')!.addEventListener('click', async () => {
+    const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 480 })
+    const el = document.createElement('div')
+    el.className = 'overlay'
+    el.innerHTML = `
+      <div class="overlay-box center">
+        <p>Codice della partita</p>
+        <div class="code">${host.code}</div>
+        <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
+        <button class="btn" type="button">Chiudi</button>
+      </div>
+    `
+    el.addEventListener('click', (e) => {
+      if (e.target === el || (e.target as HTMLElement).matches('button')) el.remove()
+    })
+    document.body.append(el)
+  })
+
+  app.querySelector('#exit')!.addEventListener('click', () => {
+    if (!confirm('Vuoi chiudere la partita per tutti?')) return
+    host.close()
+    goHome()
+  })
+
+  const el = app.querySelector<HTMLElement>('#game')!
+  switch (game.id) {
+    case 'prova':
+      hostProva(host, hostName, el)
+      break
+  }
+}
+
+/** Mostra il gioco su un giocatore. Restituisce la funzione che riceve i messaggi di gioco dall'host. */
+export function clientGame(game: Game, client: Client, name: string): (data: unknown) => void {
+  const app = render(`
+    <div class="topbar">
+      <span>${game.emoji} ${escapeHtml(game.title)}</span>
+      <span class="chip">${escapeHtml(name)}</span>
+      <button id="exit" class="link" type="button">Esci</button>
+    </div>
+    <main id="game" class="page"></main>
+  `)
+  app.querySelector('#exit')!.addEventListener('click', () => {
+    if (!confirm('Vuoi uscire dalla partita?')) return
+    client.close()
+    goHome()
+  })
+
+  const el = app.querySelector<HTMLElement>('#game')!
+  switch (game.id) {
+    case 'prova':
+      return clientProva(client, el)
+    default:
+      return () => {}
+  }
+}
