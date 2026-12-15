@@ -45,17 +45,17 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
 ## Adesso
 
-- [ ] Provare la Tombola con più dispositivi
+- [x] Provare la Tombola con più dispositivi (2026-12-15)
 - [x] Configurare il progetto su Vercel
 - [x] Provare il sito pubblico da PC e telefono (funziona in Wi-Fi; in 5G no, manca un TURN)
 
 ## Prossimi passi
 
 - [x] **Tombola**: regole (`docs/giochi/tombola.md`) e prima versione
-- [ ] Tombola: prova di Gianmarco con più dispositivi e correzioni
+- [x] Tombola: prova di Gianmarco con più dispositivi e correzioni (completata il 2026-12-15)
 - [ ] Tombola: rivedere le "frasi per famiglie"
 - [x] **Disegna e indovina**: regole (`docs/giochi/disegna.md`) e prima versione
-- [ ] Disegna e indovina: prova di Gianmarco con più dispositivi e correzioni
+- [x] Disegna e indovina: prova di Gianmarco con più dispositivi, anche su Vercel (completata il 2026-12-15)
 - [ ] Gli altri giochi, uno alla volta
 - [ ] **Dadi 3D**: simulatore di dadi da lanciare, utile anche per altri giochi
       da tavolo. Da discutere insieme come farlo.
@@ -71,15 +71,6 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - (vuoto per ora)
 
 ## Domande aperte sui giochi
-
-### Tombola
-
-- I numeri li estrae l'host premendo un bottone o escono da soli ogni tot secondi?
-- Le vincite (ambo, terna, quaterna, cinquina, tombola) vanno verificate
-  automaticamente o si dichiarano a voce?
-- Numero massimo di cartelle per giocatore.
-- Audio: voce sintetica del browser (gratis, qualità variabile) o file audio
-  registrati? Quale elenco della smorfia/tombola romana usare?
 
 ### Indovina la canzone
 
