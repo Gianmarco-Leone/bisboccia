@@ -38,11 +38,8 @@ bottone "Rientra".
   cinquina o tombola premi il bottone in basso e il gioco controlla. Regole
   complete in [`docs/giochi/tombola.md`](docs/giochi/tombola.md).
 
-  La voce è quella del dispositivo del tabellone: nelle impostazioni si sceglie
-  dal menu "Voce" e si ascolta con "Prova". Per una voce più naturale su Mac e
-  iPhone/iPad scarica una voce italiana "Avanzata" o "Premium" (su Mac:
-  Impostazioni di Sistema → Accessibilità → Contenuti letti; su iPhone/iPad:
-  Impostazioni → Accessibilità → Contenuti letti → Voci), poi ricarica la pagina.
+  La voce è quella italiana predefinita del browser del tabellone. Durante la
+  partita si può scegliere se dice solo il numero o anche la frase.
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.

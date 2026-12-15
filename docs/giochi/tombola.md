@@ -107,18 +107,19 @@ Si scelgono prima di iniziare e si possono cambiare tra una partita e l'altra
 | Tombolino | spento |
 | Frasi | originali (oppure per famiglie) |
 | Audio (voce) | acceso, si può spegnere anche durante la partita |
+| La voce dice anche le frasi | acceso, si può cambiare anche durante la partita |
 | Vincite automatiche | spente |
 
 ## Audio
 
 - Solo sull'host, attivabile/disattivabile. Usa la voce del browser (Web
   Speech API, gratuita, già presente nei dispositivi).
-- Il gioco sceglie la voce italiana migliore del dispositivo (le voci
-  "Premium", "Avanzata", "Natural" prima di quelle base) e parla un po' più
-  lentamente del normale. Nelle impostazioni c'è il menu **Voce** per
-  cambiarla e il bottone **Prova**; la scelta resta salvata sul dispositivo.
+- Usa la voce italiana predefinita del browser, senza possibilità di
+  sceglierne un'altra.
 - A ogni estrazione dice il numero e la frase, es. "Quarantasette. Morto che
-  parla."
+  parla.", oppure solo il numero: si sceglie nelle impostazioni ("La voce dice
+  anche le frasi") e anche durante la partita ("Dice le frasi"). La frase
+  resta comunque scritta sullo schermo.
 
 ## Frasi della tombola romana
 

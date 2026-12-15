@@ -53,7 +53,7 @@ src/
   net.ts             connessione PeerJS: classi Host e Client, messaggi, ping
   util.ts            piccole funzioni comuni (render, nome salvato, uscita)
   session.ts         partita salvata nel browser (host e giocatore), valida 6 ore
-  voice.ts           voce italiana (Web Speech API): scelta della voce migliore, lettura
+  voice.ts           voce italiana predefinita del browser (Web Speech API)
   style.css          tutto lo stile
   screens/           home, creazione partita e sala d'attesa (host), ingresso (giocatori)
   games/index.ts     cornice comune dei giochi (barra in alto, uscita)
@@ -102,8 +102,10 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Host e giocatori si scambiano un "ping" ogni 4 secondi; dopo 15 secondi di silenzio la connessione è considerata persa. Il giocatore si ricollega da solo (ogni 3 secondi e quando il telefono si riaccende). |
 | 2026-12-14 | Durante la partita l'host può rimostrare codice e QR dalla barra in alto (nella Tombola solo fino al primo numero estratto). |
 | 2026-12-14 | La partita è salvata nel browser per 6 ore (`src/session.ts`), sia sull'host sia sul giocatore. Refresh dell'host: riprende da solo con lo stesso codice (pagina `?partita=host`; se il codice risulta ancora occupato riprova per circa 40 secondi) e i giocatori si ricollegano da soli. "Indietro" del browser: si torna alla home; riaprendo lo stesso gioco l'host sceglie "Continua" o "Nuova partita"; aprendo un gioco diverso la partita salvata si cancella. Il giocatore che ricarica rientra da solo; in home vede "Sei in una partita: Rientra". "Esci" e "Annulla" cancellano la partita salvata. Non c'è più l'avviso prima di chiudere la pagina. |
+| 2026-12-14 | Barra in alto dei giochi: "← Home" torna alla home lasciando la partita salvata (l'host la riprende riaprendo il gioco, il giocatore con "Rientra"); "Chiudi partita" (host) ed "Esci" (giocatore) la chiudono. |
+| 2026-12-14 | Tombola, tabellone su PC e tablet: tutto in una schermata senza scroll; colonna dei comandi a sinistra (larghezza fissa), tabellone a destra dimensionato sull'altezza dello schermo, numeri in proporzione al tabellone. Tablet in verticale: comandi su due colonne sopra il tabellone. |
 | 2026-12-14 | Tombola: si entra solo fino al primo numero estratto; chi era già in partita può sempre rientrare. Vale solo per la Tombola (ogni gioco decide con `host.canJoin`). |
-| 2026-12-14 | Voce: si usa la migliore voce italiana del dispositivo (Premium/Avanzata/Natural prima delle base), un po' più lenta; menu "Voce" con "Prova" nelle impostazioni della Tombola, scelta salvata nel browser. Niente voci esterne a pagamento. |
+| 2026-12-15 | Voce: si usa la voce italiana predefinita del browser, a velocità normale; tolta la scelta della voce (nessuna piaceva). Niente voci esterne a pagamento. Il tabellone sceglie se la voce dice solo il numero o anche la frase, anche durante la partita. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |

@@ -16,9 +16,10 @@ export function hostGame(host: Host): void {
   const hostName = host.hostName
   const app = render(`
     <div class="topbar">
+      <button id="back" class="topbar-back" type="button">← Home</button>
       <span>${game.emoji} ${escapeHtml(game.title)}</span>
       <button id="show-code" class="chip" type="button">Codice ${host.code}</button>
-      <button id="exit" class="link" type="button">Esci</button>
+      <button id="exit" class="link" type="button">Chiudi partita</button>
     </div>
     <main id="game" class="page"></main>
   `)
@@ -40,6 +41,12 @@ export function hostGame(host: Host): void {
       if (e.target === el || (e.target as HTMLElement).matches('button')) el.remove()
     })
     document.body.append(el)
+  })
+
+  // "Home" lascia la partita salvata: si riprende riaprendo lo stesso gioco.
+  app.querySelector('#back')!.addEventListener('click', () => {
+    if (!confirm('Torni alla home? La partita resta salvata: per riprenderla riapri lo stesso gioco.')) return
+    goHome()
   })
 
   app.querySelector('#exit')!.addEventListener('click', () => {
@@ -64,12 +71,15 @@ export function hostGame(host: Host): void {
 export function clientGame(game: Game, client: Client, name: string): (data: unknown) => void {
   const app = render(`
     <div class="topbar">
+      <button id="back" class="topbar-back" type="button">← Home</button>
       <span>${game.emoji} ${escapeHtml(game.title)}</span>
       <span class="chip">${escapeHtml(name)}</span>
       <button id="exit" class="link" type="button">Esci</button>
     </div>
     <main id="game" class="page"></main>
   `)
+  // "Home" lascia la partita salvata: in home c'è "Rientra".
+  app.querySelector('#back')!.addEventListener('click', goHome)
   app.querySelector('#exit')!.addEventListener('click', () => {
     if (!confirm('Vuoi uscire dalla partita?')) return
     clearClient()

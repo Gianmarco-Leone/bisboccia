@@ -15,6 +15,8 @@ export interface Settings {
   family: boolean
   /** Voce sull'host. */
   audio: boolean
+  /** La voce dice anche la frase del numero, non solo il numero. */
+  phrases: boolean
   /** Il tabellone controlla da solo le cartelle a ogni numero e assegna le vincite. */
   autoWins: boolean
 }
@@ -66,7 +68,7 @@ export function lastNumberHtml(s: PublicState): string {
     <div class="tb-last">
       <div class="tb-ball">${last ?? '–'}</div>
       <div>
-        <div class="tb-phrase">${last ? escapeHtml(s.phrase) : 'Ancora nessun numero'}</div>
+        <div class="tb-phrase">${last ? escapeHtml(s.phrase) : 'Pronti?'}</div>
         <div class="muted">Usciti: ${s.drawn.length} su 90</div>
       </div>
     </div>
@@ -100,7 +102,7 @@ export function cardHtml(card: Card, marked: Set<number>, number: number, clicka
 export function tabelloneHtml(drawn: number[]): string {
   const out = new Set(drawn)
   const last = drawn[drawn.length - 1]
-  let html = '<div class="tb-board">'
+  let html = '<div class="tb-board-wrap"><div class="tb-board">'
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 10; c++) {
       const n = r * 10 + c + 1
@@ -112,7 +114,7 @@ export function tabelloneHtml(drawn: number[]): string {
       html += `<span class="${cls.join(' ')}">${n}</span>`
     }
   }
-  return html + '</div>'
+  return html + '</div></div>'
 }
 
 /** Elenco piccolo "chi ha quali cartelle". */

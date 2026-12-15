@@ -4,7 +4,7 @@
 import QRCode from 'qrcode'
 import type { Host } from '../../net.ts'
 import { escapeHtml, joinUrl } from '../../util.ts'
-import { chooseVoice, currentVoice, italianVoices, onVoicesReady, speak, stopSpeaking, unlockSpeech } from '../../voice.ts'
+import { speak, stopSpeaking, unlockSpeech } from '../../voice.ts'
 import { DEFAULT_SEED, PRIZES, TOMBOLA, frase, generateDeck, hasPrize, randomSeed, tabelloneCards, type Card } from './data.ts'
 import {
   assignedHtml,
@@ -20,7 +20,7 @@ import {
 
 /** `hostName`: nome di chi fa il tabellone (gioca con le 6 cartelle del tabellone). */
 export function hostTombola(host: Host, hostName: string, el: HTMLElement): void {
-  const settings: Settings = { auto: false, interval: 5, ties: 'all', tombolino: false, family: false, audio: true, autoWins: false }
+  const settings: Settings = { auto: false, interval: 5, ties: 'all', tombolino: false, family: false, audio: true, phrases: true, autoWins: false }
   const state: PublicState = { phase: 'setup', drawn: [], phrase: '', prize: 0, wins: [], ties: 'all', assigned: {} }
   const tabellone = tabelloneCards()
 
@@ -87,7 +87,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     state.phrase = frase(n, settings.family)
     notice = ''
     paused = false
-    say(`${n}. ${state.phrase}`, true)
+    say(settings.phrases ? `${n}. ${state.phrase}` : String(n), true)
     if (state.drawn.length === 90) {
       state.phase = 'ended'
       setAuto(false)
@@ -221,12 +221,12 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
   /** Codice e QR per entrare, finché si può. */
   const joinHtml = () =>
     entryOpen()
-      ? `<div class="tb-join">
-          ${qr ? `<img class="tb-join-qr" src="${qr}" alt="QR code per entrare nella partita">` : ''}
+      ? `<div class="tb-entry">
+          ${qr ? `<img class="tb-entry-qr" src="${qr}" alt="QR code per entrare nella partita">` : ''}
           <div>
-            <p>Per entrare: codice</p>
+            <p>Codice per entrare</p>
             <div class="code">${host.code}</div>
-            <p class="muted">Si può entrare fino al primo numero estratto.</p>
+            <p class="muted">fino al primo numero estratto</p>
           </div>
         </div>`
       : ''
@@ -247,7 +247,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
           <label class="check"><input id="tombolino" type="checkbox" ${settings.tombolino ? 'checked' : ''}> Tombolino (seconda tombola)</label>
           <label class="check"><input id="family" type="checkbox" ${settings.family ? 'checked' : ''}> Frasi per famiglie</label>
           <label class="check"><input id="audio" type="checkbox" ${settings.audio ? 'checked' : ''}> Voce che chiama i numeri</label>
-          ${voiceSelectHtml()}
+          <label class="check"><input id="phrases" type="checkbox" ${settings.phrases ? 'checked' : ''}> La voce dice anche le frasi</label>
           <label class="check"><input id="autoWins" type="checkbox" ${settings.autoWins ? 'checked' : ''}> Vincite automatiche (il tabellone controlla da solo le cartelle)</label>
         </div>
         <h2>Giocatori</h2>
@@ -270,19 +270,12 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
       settings.ties = (e.target as HTMLSelectElement).value as Settings['ties']
       sync()
     }
-    for (const key of ['tombolino', 'family', 'audio', 'autoWins'] as const) {
+    for (const key of ['tombolino', 'family', 'audio', 'phrases', 'autoWins'] as const) {
       el.querySelector<HTMLInputElement>(`#${key}`)!.onchange = (e) => {
         settings[key] = (e.target as HTMLInputElement).checked
         sync()
       }
     }
-    el.querySelector<HTMLSelectElement>('#voice')?.addEventListener('change', (e) => {
-      chooseVoice((e.target as HTMLSelectElement).value)
-    })
-    el.querySelector('#voice-test')?.addEventListener('click', () => {
-      unlockSpeech()
-      speak(`47. ${frase(47, settings.family)}`, true)
-    })
     el.querySelector('#go')!.addEventListener('click', () => {
       unlockSpeech()
       start()
@@ -300,8 +293,8 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     const playing = state.phase === 'playing'
     el.innerHTML = `
       <div class="tb-layout">
-        <section>
-          ${joinHtml()}
+        <section class="tb-side">
+         <div class="tb-group">
           ${lastNumberHtml(state)}
           ${
             playing
@@ -312,15 +305,19 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
                     ${[5, 8, 12].map((s) => `<option value="${s}" ${settings.interval === s ? 'selected' : ''}>${s} s</option>`).join('')}
                   </select>
                   <label class="check"><input id="audio" type="checkbox" ${settings.audio ? 'checked' : ''}> Voce</label>
+                  <label class="check"><input id="phrases" type="checkbox" ${settings.phrases ? 'checked' : ''}> Dice le frasi</label>
                 </div>`
               : ''
           }
+         </div>
+         <div class="tb-group">
+          ${joinHtml()}
           ${notice ? `<p class="warning">${notice}</p>` : ''}
           ${prizeHtml(state)}
           ${assignedHtml(state)}
           ${
             playing || tieOpen(state)
-              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">${escapeHtml(hostName)} dichiara ${state.prize >= 0 ? PRIZES[state.prize] : `${PRIZES[state.wins[state.wins.length - 1].prize]} (pari merito)`} con il tabellone</button>
+              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">Dichiara ${state.prize >= 0 ? PRIZES[state.prize].toLowerCase() : `${PRIZES[state.wins[state.wins.length - 1].prize].toLowerCase()} (pari merito)`} sul tabellone</button>
                  <p id="claim-msg" class="muted center"></p>`
               : ''
           }
@@ -335,6 +332,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
                 </div>`
               : ''
           }
+         </div>
         </section>
         <section>${tabelloneHtml(state.drawn)}</section>
       </div>
@@ -360,6 +358,10 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
       host.save()
       if (!settings.audio) stopSpeaking()
     })
+    el.querySelector<HTMLInputElement>('#phrases')?.addEventListener('change', (e) => {
+      settings.phrases = (e.target as HTMLInputElement).checked
+      host.save()
+    })
     el.querySelector('#claim')?.addEventListener('click', () => {
       const error = claim(hostName, state.drawn)
       if (error) el.querySelector('#claim-msg')!.textContent = error
@@ -375,25 +377,5 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     if (settings.audio) speak(text, interrupt)
   }
 
-  // Le voci possono arrivare dopo: ridisegno le impostazioni per mostrarle.
-  onVoicesReady(() => {
-    if (state.phase === 'setup') draw()
-  })
   sync()
-}
-
-/** Menu per scegliere la voce italiana, con bottone di prova. */
-function voiceSelectHtml(): string {
-  const voices = italianVoices()
-  if (voices.length === 0) return '<p class="muted">Su questo dispositivo non ci sono voci italiane.</p>'
-  const current = currentVoice()
-  return `
-    <label>Voce
-      <span class="row">
-        <select id="voice" class="input input-inline">
-          ${voices.map((v) => `<option value="${escapeHtml(v.voiceURI)}" ${v === current ? 'selected' : ''}>${escapeHtml(v.name)}</option>`).join('')}
-        </select>
-        <button id="voice-test" class="btn btn-secondary btn-small" type="button">Prova</button>
-      </span>
-    </label>`
 }

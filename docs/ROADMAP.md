@@ -56,8 +56,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [ ] Tombola: rivedere le "frasi per famiglie"
 - [ ] Gli altri giochi, uno alla volta
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
-- [x] Tombola: voce migliore con menu "Voce" e "Prova", tabellone più grande,
-      ingresso solo fino al primo numero
+- [x] Tombola: tabellone in una pagina, ingresso solo fino al primo numero,
+      voce che dice solo il numero o anche la frase
 
 ## Idee
 
