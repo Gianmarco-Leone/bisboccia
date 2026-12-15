@@ -118,9 +118,9 @@ export const GAMES: Game[] = [
     title: 'Sinco',
     description: 'Il gioco napoletano delle feste con le carte napoletane e il tabellone 5×5.',
     minPlayers: 2,
-    maxPlayers: MAX_PLAYERS,
+    maxPlayers: 10,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#2f9e44',
   },
 ]

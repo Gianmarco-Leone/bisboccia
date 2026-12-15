@@ -55,9 +55,9 @@ export function hasPrize(card: Card, prize: number, valid: Set<number>): boolean
 // ---------------------------------------------------------------------------
 
 /** Generatore di numeri casuali "con seme": stesso seme, stessa sequenza. */
-type Rng = () => number
+export type Rng = () => number
 
-function seededRng(seed: string): Rng {
+export function seededRng(seed: string): Rng {
   // Hash del seme (FNV-1a) e poi mulberry32.
   let h = 2166136261
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
@@ -70,7 +70,7 @@ function seededRng(seed: string): Rng {
   }
 }
 
-function shuffle<T>(list: T[], rng: Rng): T[] {
+export function shuffle<T>(list: T[], rng: Rng): T[] {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[list[i], list[j]] = [list[j], list[i]]

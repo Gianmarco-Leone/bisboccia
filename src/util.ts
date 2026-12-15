@@ -33,3 +33,10 @@ export function joinUrl(code: string): string {
 export function goHome(): void {
   location.href = location.pathname
 }
+
+/** Piccola scossa su un elemento per dire "non si può" (es. segnare un numero non uscito). */
+export function nope(el: HTMLElement): void {
+  el.classList.remove('nope')
+  void el.offsetWidth // riparte l'animazione anche se tocco di nuovo subito
+  el.classList.add('nope')
+}

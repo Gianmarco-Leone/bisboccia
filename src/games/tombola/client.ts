@@ -2,7 +2,7 @@
 
 import { celebrate } from '../../celebrate.ts'
 import type { Client } from '../../net.ts'
-import { escapeHtml } from '../../util.ts'
+import { escapeHtml, nope } from '../../util.ts'
 import { PRIZES, TOMBOLA } from './data.ts'
 import {
   cardHtml,
@@ -77,7 +77,8 @@ export function clientTombola(client: Client, el: HTMLElement): (data: unknown) 
       cell.addEventListener('click', () => {
         const n = Number(cell.dataset.n)
         if (marks.has(n)) marks.delete(n)
-        else marks.add(n)
+        else if (state!.drawn.includes(n)) marks.add(n)
+        else return nope(cell) // si segnano solo i numeri già usciti
         save()
         // Lo stesso numero può comparire in più cartelle: aggiorno tutte le caselle.
         el.querySelectorAll(`.tb-cell[data-n="${n}"]`).forEach((c) => c.classList.toggle('marked', marks.has(n)))

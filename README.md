@@ -50,12 +50,19 @@ bottone "Rientra".
   escono le lettere della parola, in ordine casuale; più presto indovini, più punti prendi, e chi disegna
   prende punti per ogni giocatore che indovina. Regole complete in
   [`docs/giochi/disegna.md`](docs/giochi/disegna.md).
+- **Sinco**: il gioco napoletano delle feste con le carte napoletane. Da 2 a
+  10 giocatori, una cartella 5×5 a testa (10 cartelle fisse, assegnate a caso).
+  Chi crea la partita estrae le carte e può scegliere se giocare anche lui con
+  una cartella sul suo schermo. Si vincono Centro, Angoli, Rombo, Poker e
+  Sinco (un lato o una diagonale completi), che chiude la partita. Le poste si
+  gestiscono fuori dall'app. Regole complete in
+  [`docs/giochi/sinco.md`](docs/giochi/sinco.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
 In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
-Chi è più probabile che…, Dadi, Sinco.
+Chi è più probabile che…, Dadi.
 
 ## Sviluppo in locale (Docker)
 

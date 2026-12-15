@@ -10,6 +10,8 @@ import { escapeHtml, goHome, joinUrl, render } from '../util.ts'
 import { clientProva, hostProva } from './prova.ts'
 import { clientDisegna } from './disegna/client.ts'
 import { hostDisegna } from './disegna/host.ts'
+import { clientSinco } from './sinco/client.ts'
+import { hostSinco } from './sinco/host.ts'
 import { clientTombola } from './tombola/client.ts'
 import { hostTombola } from './tombola/host.ts'
 
@@ -74,6 +76,9 @@ export function hostGame(host: Host): void {
     case 'disegna':
       hostDisegna(host, el)
       break
+    case 'sinco':
+      hostSinco(host, hostName ?? 'Tabellone', el)
+      break
   }
 }
 
@@ -105,6 +110,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientTombola(client, el)
     case 'disegna':
       return clientDisegna(client, el)
+    case 'sinco':
+      return clientSinco(client, el)
     default:
       return () => {}
   }

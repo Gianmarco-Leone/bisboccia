@@ -59,8 +59,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [ ] Gli altri giochi, uno alla volta
 - [ ] **Dadi 3D**: simulatore di dadi da lanciare, utile anche per altri giochi
       da tavolo. Da discutere insieme come farlo.
-- [ ] **Sinco**: gioco napoletano delle feste con le carte napoletane e il
-      tabellone 5×5. Regole da concordare.
+- [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
+- [ ] Sinco: prova di Gianmarco con più dispositivi
 - [x] Link da condividere e numero di giocatori sulle card
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
 - [x] Tombola: tabellone in una pagina, ingresso solo fino al primo numero,

@@ -1379,3 +1379,267 @@ button.tb-cell {
     display: none;
   }
 }
+
+/* --- Sinco ------------------------------------------------------------- */
+
+/* Griglia di carte (tabellone 4 × 10 o cartella 5 × 5). Le scritte seguono la larghezza
+   della griglia (unità cqi), così restano in proporzione a ogni dimensione. */
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: calc(6cqi / var(--cols));
+  container-type: inline-size;
+}
+
+/* Carta napoletana: fondo crema, cornice nel colore del seme, valore in alto a sinistra. */
+.sc-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 7;
+  border: 2px solid var(--suit, var(--border));
+  border-radius: 8%;
+  background: #fffbea;
+  color: var(--suit, var(--text));
+  overflow: hidden;
+}
+
+.sc-card b {
+  position: absolute;
+  top: 4%;
+  left: 8%;
+  font-size: calc(30cqi / var(--cols, 5));
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sc-card i {
+  font-style: normal;
+  font-size: calc(40cqi / var(--cols, 5));
+  line-height: 1;
+}
+
+/* Seme di denari: moneta d'oro. */
+.sc-coin {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0 0 12%, #f5c518 30%, #c99700 75%);
+  border: 0.07em solid #9a7000;
+  box-shadow: inset 0 0 0 0.1em #f7d54a;
+  vertical-align: middle;
+}
+
+.s-coppe { --suit: #c92a2a; }
+.s-denari { --suit: #d08700; }
+.s-spade { --suit: #1c64c2; }
+.s-bastoni { --suit: #2b8a3e; }
+
+/* Tabellone: le carte non ancora uscite sono sbiadite. */
+.sc-board .sc-card:not(.out) {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+.sc-board .sc-card.last {
+  outline: 0.6cqi solid var(--text);
+  outline-offset: 0.2cqi;
+}
+
+/* Ultima carta uscita, grande, nel riquadro di sinistra. */
+.sc-last {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+  container-type: inline-size;
+}
+
+.sc-last .sc-card {
+  flex: none;
+  width: 3.8rem;
+}
+
+.sc-last .sc-card b { font-size: 1.1rem; }
+.sc-last .sc-card i { font-size: 1.7rem; }
+
+.sc-back {
+  background: repeating-linear-gradient(45deg, var(--primary) 0 6px, var(--primary-dark) 6px 12px);
+}
+
+/* Cartella 5 × 5: le caselle delle vincite hanno un fondo colorato. */
+.sc-cartella-wrap {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.sc-cartella {
+  padding: 2cqi;
+  background: var(--secondary);
+  border-radius: var(--radius);
+}
+
+.sc-cell {
+  position: relative;
+  padding: 8%;
+  border: 0;
+  border-radius: 10%;
+  background: transparent;
+  font: inherit;
+}
+
+button.sc-cell {
+  cursor: pointer;
+}
+
+.sc-cell.centro,
+.sc-dot.centro { background: #ffd43b; }
+.sc-cell.angolo,
+.sc-dot.angolo { background: #a5d8ff; }
+.sc-cell.rombo,
+.sc-dot.rombo { background: #d0bfff; }
+.sc-cell.poker,
+.sc-dot.poker { background: #b2f2bb; }
+.sc-cell.angolo.poker { background: linear-gradient(135deg, #a5d8ff 50%, #b2f2bb 50%); }
+
+.sc-cell .sc-card { --cols: 5; }
+
+/* Carta segnata: il fagiolo sopra, come al tavolo. */
+/* Carta segnata: casella arancione, carta scurita e fagiolo grande. */
+.sc-cell.marked {
+  background: var(--primary);
+}
+
+.sc-cell.marked .sc-card {
+  filter: brightness(0.55);
+}
+
+.sc-cell.marked::after {
+  content: '🫘';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 15%;
+  font-size: 11cqi;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+}
+
+.sc-colors {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* Telefono in partita: ultima carta e cartella in una schermata (la cartella si stringe
+   sull'altezza: 16rem = barre, ultima carta e bottone "Ho vinto!"); sotto opzioni e vincite. */
+.page:has(.sc-play) {
+  padding-top: 0.75rem;
+  padding-bottom: 8rem; /* spazio per il bottone fisso in basso */
+}
+
+.sc-play .sc-last {
+  margin-bottom: 0.5rem;
+}
+
+.sc-play .sc-cartella-wrap {
+  max-width: min(460px, (100dvh - 16rem) / 1.42);
+}
+
+.sc-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.sc-options .sc-colors {
+  margin: 0;
+}
+
+.sc-options .sc-legend {
+  text-align: left;
+  margin: 0;
+}
+
+.tb-claim .toast {
+  max-width: 520px;
+  margin: 0 auto 0.5rem;
+}
+
+.sc-legend {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+  margin: 0.5rem 0 1rem;
+}
+
+.sc-dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-left: 0.4rem;
+}
+
+.sc-prizes {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.95rem;
+}
+
+.sc-prizes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.sc-prizes li.won {
+  background: var(--warning-bg);
+}
+
+.sc-main {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  /* Tabellone (10 colonne) e, se l'host gioca, la sua cartella (5 colonne) affiancati.
+     La larghezza è limitata anche dall'altezza dello schermo, così sta tutto in una pagina. */
+  .sc-main {
+    width: min(100vw - var(--side) - 5rem, (100dvh - 7rem) * 1.75);
+  }
+  .sc-main.with-cartella {
+    grid-template-columns: 10fr 6fr;
+    width: min(100vw - var(--side) - 5rem, (100dvh - 7rem) * 1.6);
+  }
+  .sc-main .sc-cartella-wrap {
+    max-width: none;
+  }
+  .sc-main .sc-legend {
+    margin-bottom: 0;
+  }
+}
+
+/* Scossa "non si può" (src/util.ts → nope). */
+.nope {
+  animation: nope 0.35s;
+}
+
+@keyframes nope {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
