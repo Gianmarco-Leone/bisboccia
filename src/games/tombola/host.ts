@@ -2,6 +2,7 @@
 // controlla le vincite e manda lo stato a tutti i giocatori.
 
 import QRCode from 'qrcode'
+import { celebrate } from '../../celebrate.ts'
 import type { Host } from '../../net.ts'
 import { bindShare, shareHtml } from '../../share.ts'
 import { escapeHtml, joinUrl } from '../../util.ts'
@@ -171,6 +172,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     say(`${PRIZES[prize]} per ${name}!`, false)
     notice = `🎉 ${PRIZES[prize]} per ${name}!${paused ? ' Estrazione automatica in pausa: riattivala quando volete.' : ''}`
     sync()
+    celebrate(`🎉 ${PRIZES[prize]} per ${escapeHtml(name)}!`, prize >= TOMBOLA)
   }
 
   /**
@@ -310,6 +312,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
                   </select>
                   <label class="check"><input id="audio" type="checkbox" ${settings.audio ? 'checked' : ''}> Voce</label>
                   <label class="check"><input id="phrases" type="checkbox" ${settings.phrases ? 'checked' : ''}> Dice le frasi</label>
+                  <label class="check"><input id="autoWins" type="checkbox" ${settings.autoWins ? 'checked' : ''}> Vincite automatiche</label>
                 </div>`
               : ''
           }
@@ -361,6 +364,12 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
       settings.audio = (e.target as HTMLInputElement).checked
       host.save()
       if (!settings.audio) stopSpeaking()
+    })
+    el.querySelector<HTMLInputElement>('#autoWins')?.addEventListener('change', (e) => {
+      settings.autoWins = (e.target as HTMLInputElement).checked
+      host.save()
+      // Appena attivate controllo subito: magari qualcuno ha già vinto.
+      checkAutoWins()
     })
     el.querySelector<HTMLInputElement>('#phrases')?.addEventListener('change', (e) => {
       settings.phrases = (e.target as HTMLInputElement).checked

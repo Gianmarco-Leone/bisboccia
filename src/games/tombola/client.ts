@@ -1,8 +1,9 @@
 // Tombola, lato giocatore: scelta delle cartelle, segnatura, dichiarazione delle vincite.
 
+import { celebrate } from '../../celebrate.ts'
 import type { Client } from '../../net.ts'
 import { escapeHtml } from '../../util.ts'
-import { PRIZES } from './data.ts'
+import { PRIZES, TOMBOLA } from './data.ts'
 import {
   cardHtml,
   lastNumberHtml,
@@ -186,7 +187,10 @@ export function clientTombola(client: Client, el: HTMLElement): (data: unknown) 
     // Annuncio delle nuove vincite.
     const w = msg.s.wins[msg.s.wins.length - 1]
     if (!first && w && (msg.s.wins.length !== lastWins || w.names.length !== lastNames)) {
-      message = `🎉 ${PRIZES[w.prize]} per ${w.names.join(', ')}!`
+      message = `🎉 ${PRIZES[w.prize]} per ${escapeHtml(w.names.join(', '))}!`
+      // La festa: più grande se ho vinto io o se è tombola.
+      const mine = w.names.includes(client.name)
+      celebrate(mine ? `🥳 Hai fatto ${PRIZES[w.prize].toLowerCase()}!` : `🎉 ${PRIZES[w.prize]} per ${escapeHtml(w.names.join(', '))}!`, mine || w.prize >= TOMBOLA)
     }
     lastWins = msg.s.wins.length
     lastNames = w?.names.length ?? 0

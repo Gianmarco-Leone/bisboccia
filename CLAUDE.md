@@ -53,6 +53,7 @@ src/
   net.ts             connessione PeerJS: classi Host e Client, messaggi, ping
   util.ts            piccole funzioni comuni (render, nome salvato, uscita)
   session.ts         partita salvata nel browser (host e giocatore), valida 6 ore
+  celebrate.ts       festa a schermo per le vincite (coriandoli, festoni, emoji), solo CSS
   share.ts           bottone "Condividi link" (Copia, WhatsApp, Email, altre app)
   voice.ts           voce italiana predefinita del browser (Web Speech API)
   style.css          tutto lo stile
@@ -112,6 +113,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Tombola, tabellone su PC e tablet: tutto in una schermata senza scroll; colonna dei comandi a sinistra (larghezza fissa), tabellone a destra dimensionato sull'altezza dello schermo, numeri in proporzione al tabellone. Tablet in verticale: comandi su due colonne sopra il tabellone. |
 | 2026-12-15 | Link della partita da condividere: bottone "📎 Condividi link" in sala d'attesa, nelle impostazioni della Tombola e nel menu "Codice ▾" della barra in alto. Apre un menu con Copia link, WhatsApp (link `wa.me`, nessun servizio nostro), Email e, dove il browser lo permette (telefoni, https), "Altre app…". |
 | 2026-12-15 | Disegna e indovina, lettere: in ordine casuale, la prima a metà tempo e le altre a intervalli tempo rimasto / lettere rimaste; durante il turno escono tutte tranne l'ultima (che coinciderebbe con la fine). Sostituisce il limite di un terzo. |
+| 2026-12-15 | Tombola: "Vincite automatiche" si attiva anche durante la partita (e controlla subito). Ogni vincita, automatica o dichiarata, fa partire una festa a schermo su tabellone e telefoni (`src/celebrate.ts`, senza librerie) e mette in pausa l'estrazione automatica. |
 | 2026-12-15 | Home: prima le card dei giochi pronti, poi quelle in arrivo, coperte da un velo trasparente con "Prossimamente". Aggiunte le card (in arrivo) di Dadi 3D e Sinco. |
 | 2026-12-15 | Sulle card della home c'è il numero di giocatori (es. "2–12 giocatori"), preso da `minPlayers`/`maxPlayers`. |
 | 2026-12-15 | URL: si resta con i parametri (`?code=1234`, `?partita=host`) invece di percorsi tipo `/tombola/host`: funzionano senza configurare riscritture su Vercel e bastano per refresh e QR. |

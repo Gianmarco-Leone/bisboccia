@@ -1300,3 +1300,82 @@ button.tb-cell {
 .join-box p {
   padding: 0 1rem;
 }
+
+/* --- Festa per le vincite (src/celebrate.ts) --------------------------- */
+
+.party {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none; /* si può continuare a giocare */
+}
+
+.party-bit,
+.party-emoji {
+  position: absolute;
+  top: -3rem;
+  animation-name: party-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+
+.party-bit {
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.party-bit.ribbon {
+  width: 6px;
+  height: 34px;
+  border-radius: 3px;
+}
+
+.party-emoji {
+  font-size: 2rem;
+}
+
+@keyframes party-fall {
+  to {
+    transform: translate(var(--drift), 110vh) rotate(720deg);
+  }
+}
+
+.party-text {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: 1rem 2rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 20px 50px -15px rgb(0 0 0 / 0.4);
+  font-size: clamp(1.6rem, 6vw, 3rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--primary);
+  animation: party-pop 0.5s ease-out both, party-out 0.6s ease-in 3.6s forwards;
+}
+
+@keyframes party-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes party-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-bit,
+  .party-emoji {
+    display: none;
+  }
+}

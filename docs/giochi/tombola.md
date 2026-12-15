@@ -75,8 +75,13 @@ Regole concordate con Gianmarco il 2026-12-14.
 - **Più vincitori**: vincono tutti quelli che dichiarano una vincita valida
   prima che venga estratto il numero successivo. Impostazione dell'host:
   "Vincono tutti" (predefinita) oppure "Solo il primo".
-- Ogni vincita viene annunciata su tutti gli schermi (e a voce sull'host).
-- **Vincite automatiche** (impostazione, spenta di default): dopo ogni
+- Ogni vincita viene annunciata su tutti gli schermi (e a voce sull'host)
+  con una festa: coriandoli, festoni ed emoji che cadono e una scritta
+  grande. Sul telefono di chi ha vinto compare "Hai fatto ambo!" con una
+  festa più ricca; anche la tombola ha una festa più ricca per tutti.
+- **Vincite automatiche** (impostazione, spenta di default, attivabile sia
+  prima di iniziare sia durante la partita; attivandola il tabellone
+  controlla subito): dopo ogni
   estrazione il tabellone controlla da solo tutte le cartelle (contando tutti i
   numeri usciti, anche se non segnati) e assegna la vincita in palio a chi ce
   l'ha, senza bisogno di premere niente. Con "Solo il primo" e più vincitori
@@ -108,7 +113,7 @@ Si scelgono prima di iniziare e si possono cambiare tra una partita e l'altra
 | Frasi | originali (oppure per famiglie) |
 | Audio (voce) | acceso, si può spegnere anche durante la partita |
 | La voce dice anche le frasi | acceso, si può cambiare anche durante la partita |
-| Vincite automatiche | spente |
+| Vincite automatiche | spente, si possono attivare anche durante la partita |
 
 ## Audio
 
