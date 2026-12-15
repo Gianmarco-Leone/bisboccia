@@ -160,14 +160,18 @@ async function showLobby(host: Host): Promise<void> {
   const app = render(`
     <main class="page narrow center">
       <h1>${game.emoji} ${escapeHtml(game.title)}</h1>
-      <p>Per entrare, inquadra il QR o vai su <strong>${escapeHtml(location.host)}</strong> e scrivi il codice:</p>
-      <div class="code">${host.code}</div>
-      <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
+      <p>Invita i giocatori mandando il link:</p>
       ${shareHtml(host.code)}
+      <details class="join-box">
+        <summary>🔢 Codice e QR per entrare</summary>
+        <p>Inquadra il QR oppure vai su <strong>${escapeHtml(location.host)}</strong> e scrivi il codice:</p>
+        <div class="code">${host.code}</div>
+        <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
+      </details>
       ${
         isLocalhost
           ? `<p class="warning">Stai usando <code>localhost</code>: dal telefono questo QR non funziona.
-             Apri il sito dall'indirizzo IP del computer (es. <code>http://192.168.1.10:5210</code>), vedi il README.</p>`
+             Apri il sito dall'indirizzo IP del computer, <code>http://&lt;IP_MACCHINA&gt;:5210</code> (vedi il README).</p>`
           : ''
       }
       <h2>Giocatori</h2>

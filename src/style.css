@@ -349,7 +349,7 @@ button.chip {
 /* --- Sala d'attesa ----------------------------------------------------- */
 
 .code {
-  font-size: clamp(3rem, 16vw, 5rem);
+  font-size: clamp(3rem, 16vw, 3.5rem);
   font-weight: 800;
   letter-spacing: 0.15em;
   color: var(--primary);
@@ -358,7 +358,7 @@ button.chip {
 }
 
 .qr {
-  width: min(260px, 70vw);
+  width: min(200px, 55vw); /* abbastanza grande da leggerlo con il telefono a un paio di metri */
   height: auto;
   border-radius: 12px;
   background: var(--surface);
@@ -927,6 +927,12 @@ button.tb-cell {
   position: relative;
   display: flex;
   justify-content: center;
+  margin: 1.25rem auto;
+}
+
+.share-btn {
+  min-width: min(360px, 100%);
+  border-radius: 15px;
 }
 
 .share-menu {
@@ -1265,4 +1271,32 @@ button.tb-cell {
 .dr-tool.selected {
   background: var(--text);
   color: var(--surface);
+}
+
+/* Sala d'attesa: codice e QR in una sezione che si apre */
+.join-box {
+  max-width: 420px;
+  margin: 0 auto 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.join-box summary {
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.join-box[open] {
+  padding-bottom: 1rem;
+}
+
+.join-box[open] summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.join-box p {
+  padding: 0 1rem;
 }

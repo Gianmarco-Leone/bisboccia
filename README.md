@@ -142,12 +142,14 @@ reinstalla le dipendenze da solo.
 ### Provare con più giocatori
 
 - **Sullo stesso computer**: apri il sito in più schede o finestre del browser.
-  Una fa da host, le altre entrano con il codice. Per simulare dispositivi
-  diversi conviene usare anche una finestra in incognito o un altro browser.
+  Una fa da host, le altre entrano con il codice. Le schede in incognito dello
+  stesso browser contano come un solo dispositivo: per simulare giocatori
+  diversi usa browser diversi (es. Chrome normale, Chrome in incognito,
+  Safari), oppure nomi diversi in ogni scheda.
 - **Con il telefono** (telefono e Mac sulla stessa rete Wi-Fi):
-  1. trova l'indirizzo IP del Mac con `ipconfig getifaddr en0`
-     (es. `192.168.1.10`);
-  2. **anche sul Mac** apri il sito da `http://192.168.1.10:5210` e non da
+  1. trova l'indirizzo IP del Mac con `ipconfig getifaddr en0` (da qui in
+     poi `<IP_MACCHINA>`); può cambiare da un giorno all'altro;
+  2. **anche sul Mac** apri il sito da `http://<IP_MACCHINA>:5210` e non da
      `localhost`: il QR mostrato dall'host usa l'indirizzo della pagina, quindi
      così punta all'indirizzo giusto;
   3. dal telefono inquadra il QR, oppure apri lo stesso indirizzo e scrivi il
