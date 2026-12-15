@@ -60,7 +60,7 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [ ] **Dadi 3D**: simulatore di dadi da lanciare, utile anche per altri giochi
       da tavolo. Da discutere insieme come farlo.
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
-- [ ] Sinco: prova di Gianmarco con più dispositivi
+- [x] Sinco: prova di Gianmarco con più dispositivi (completata il 2026-12-15)
 - [x] Link da condividere e numero di giocatori sulle card
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
 - [x] Tombola: tabellone in una pagina, ingresso solo fino al primo numero,
