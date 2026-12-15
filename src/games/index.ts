@@ -5,8 +5,11 @@ import QRCode from 'qrcode'
 import type { Game } from '../games.ts'
 import type { Client, Host } from '../net.ts'
 import { clearClient, clearHost } from '../session.ts'
+import { bindShare, shareHtml } from '../share.ts'
 import { escapeHtml, goHome, joinUrl, render } from '../util.ts'
 import { clientProva, hostProva } from './prova.ts'
+import { clientDisegna } from './disegna/client.ts'
+import { hostDisegna } from './disegna/host.ts'
 import { clientTombola } from './tombola/client.ts'
 import { hostTombola } from './tombola/host.ts'
 
@@ -18,29 +21,33 @@ export function hostGame(host: Host): void {
     <div class="topbar">
       <button id="back" class="topbar-back" type="button">← Home</button>
       <span>${game.emoji} ${escapeHtml(game.title)}</span>
-      <button id="show-code" class="chip" type="button">Codice ${host.code}</button>
+      <button id="show-code" class="chip" type="button">Codice ${host.code} ▾</button>
       <button id="exit" class="link" type="button">Chiudi partita</button>
     </div>
     <main id="game" class="page"></main>
   `)
 
-  // Il codice resta a portata di mano (la Tombola lo nasconde dal primo numero estratto).
-  app.querySelector('#show-code')!.addEventListener('click', async () => {
+  // Menu del codice: QR, codice e link da condividere (la Tombola lo nasconde dal primo numero estratto).
+  app.querySelector('#show-code')!.addEventListener('click', async (e) => {
+    e.stopPropagation()
+    if (document.querySelector('.share-pop')) return document.querySelector('.share-pop')!.remove()
     const qr = await QRCode.toDataURL(joinUrl(host.code), { margin: 1, width: 480 })
-    const el = document.createElement('div')
-    el.className = 'overlay'
-    el.innerHTML = `
-      <div class="overlay-box center">
-        <p>Codice della partita</p>
-        <div class="code">${host.code}</div>
-        <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
-        <button class="btn" type="button">Chiudi</button>
-      </div>
+    const pop = document.createElement('div')
+    pop.className = 'share-pop'
+    pop.innerHTML = `
+      <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
+      <div class="code">${host.code}</div>
+      ${shareHtml(host.code)}
     `
-    el.addEventListener('click', (e) => {
-      if (e.target === el || (e.target as HTMLElement).matches('button')) el.remove()
-    })
-    document.body.append(el)
+    bindShare(pop)
+    document.body.append(pop)
+    // Si chiude toccando fuori.
+    const close = (ev: Event) => {
+      if (pop.contains(ev.target as Node)) return
+      pop.remove()
+      document.removeEventListener('click', close)
+    }
+    document.addEventListener('click', close)
   })
 
   // "Home" lascia la partita salvata: si riprende riaprendo lo stesso gioco.
@@ -63,6 +70,9 @@ export function hostGame(host: Host): void {
       break
     case 'tombola':
       hostTombola(host, hostName ?? 'Tabellone', el)
+      break
+    case 'disegna':
+      hostDisegna(host, el)
       break
   }
 }
@@ -93,6 +103,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientProva(client, el)
     case 'tombola':
       return clientTombola(client, el)
+    case 'disegna':
+      return clientDisegna(client, el)
     default:
       return () => {}
   }

@@ -9,9 +9,12 @@ sul tablet o sul PC.
 ## Come si gioca
 
 1. Una persona (l'host) apre il sito e sceglie un gioco.
-2. Sullo schermo dell'host compaiono un codice a 4 cifre e un QR code.
+2. Sullo schermo dell'host compaiono un codice a 4 cifre, un QR code e il
+   bottone "📎 Condividi link" (Copia link, WhatsApp, Email e, sui telefoni,
+   le altre app).
 3. Gli altri aprono il sito sul proprio dispositivo e inseriscono il codice,
-   oppure inquadrano il QR con la fotocamera.
+   inquadrano il QR con la fotocamera oppure aprono il link.
+   Durante la partita codice, QR e link sono nel menu "Codice" in alto.
 4. Quando ci sono tutti, l'host fa partire la partita.
 
 I dispositivi si parlano direttamente tra loro (WebRTC): non c'è un server che
@@ -40,12 +43,19 @@ bottone "Rientra".
 
   La voce è quella italiana predefinita del browser del tabellone. Durante la
   partita si può scegliere se dice solo il numero o anche la frase.
+- **Disegna e indovina**: chi crea la partita fa da schermo grande (meglio un
+  PC o una TV) e non gioca. A turno un giocatore sceglie una parola e la
+  disegna sul telefono; il disegno compare in tempo reale sullo schermo grande
+  e gli altri scrivono la risposta sul proprio telefono. Da metà tempo
+  escono le lettere della parola, in ordine casuale; più presto indovini, più punti prendi, e chi disegna
+  prende punti per ogni giocatore che indovina. Regole complete in
+  [`docs/giochi/disegna.md`](docs/giochi/disegna.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
 In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
-Chi è più probabile che…, Disegna e indovina.
+Chi è più probabile che…, Dadi, Sinco.
 
 ## Sviluppo in locale (Docker)
 

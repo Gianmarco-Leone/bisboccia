@@ -4,6 +4,7 @@ import { Host } from '../net.ts'
 import { clearHost, loadHost, type HostSession } from '../session.ts'
 import { cleanName, escapeHtml, goHome, joinUrl, render, saveName, savedName } from '../util.ts'
 import { hostGame } from '../games/index.ts'
+import { bindShare, shareHtml } from '../share.ts'
 import { showHome } from './home.ts'
 import { playersHtml } from './players.ts'
 
@@ -162,6 +163,7 @@ async function showLobby(host: Host): Promise<void> {
       <p>Per entrare, inquadra il QR o vai su <strong>${escapeHtml(location.host)}</strong> e scrivi il codice:</p>
       <div class="code">${host.code}</div>
       <img class="qr" src="${qr}" alt="QR code per entrare nella partita">
+      ${shareHtml(host.code)}
       ${
         isLocalhost
           ? `<p class="warning">Stai usando <code>localhost</code>: dal telefono questo QR non funziona.
@@ -178,6 +180,7 @@ async function showLobby(host: Host): Promise<void> {
     </main>
   `)
 
+  bindShare(app)
   const playersEl = app.querySelector<HTMLElement>('#players')!
   const startBtn = app.querySelector<HTMLButtonElement>('#start')!
   const minEl = app.querySelector<HTMLElement>('#min')!

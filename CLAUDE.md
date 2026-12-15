@@ -53,6 +53,7 @@ src/
   net.ts             connessione PeerJS: classi Host e Client, messaggi, ping
   util.ts            piccole funzioni comuni (render, nome salvato, uscita)
   session.ts         partita salvata nel browser (host e giocatore), valida 6 ore
+  share.ts           bottone "Condividi link" (Copia, WhatsApp, Email, altre app)
   voice.ts           voce italiana predefinita del browser (Web Speech API)
   style.css          tutto lo stile
   screens/           home, creazione partita e sala d'attesa (host), ingresso (giocatori)
@@ -63,6 +64,11 @@ src/
     shared.ts        tipi dei messaggi e pezzi di interfaccia comuni
     host.ts          tabellone: stato della partita, estrazione, verifica vincite, voce
     client.ts        giocatore: scelta cartelle, segnatura, dichiarazione vincite
+  games/disegna/     Disegna e indovina
+    words.ts         elenco delle parole
+    shared.ts        tipi dei messaggi, disegno delle linee, classifica
+    host.ts          schermo grande: turni, timer, lettere, punti, tela
+    client.ts        telefono: scelta della parola, tela e strumenti, risposte
 ```
 
 Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
@@ -104,6 +110,12 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | La partita è salvata nel browser per 6 ore (`src/session.ts`), sia sull'host sia sul giocatore. Refresh dell'host: riprende da solo con lo stesso codice (pagina `?partita=host`; se il codice risulta ancora occupato riprova per circa 40 secondi) e i giocatori si ricollegano da soli. "Indietro" del browser: si torna alla home; riaprendo lo stesso gioco l'host sceglie "Continua" o "Nuova partita"; aprendo un gioco diverso la partita salvata si cancella. Il giocatore che ricarica rientra da solo; in home vede "Sei in una partita: Rientra". "Esci" e "Annulla" cancellano la partita salvata. Non c'è più l'avviso prima di chiudere la pagina. |
 | 2026-12-14 | Barra in alto dei giochi: "← Home" torna alla home lasciando la partita salvata (l'host la riprende riaprendo il gioco, il giocatore con "Rientra"); "Chiudi partita" (host) ed "Esci" (giocatore) la chiudono. |
 | 2026-12-14 | Tombola, tabellone su PC e tablet: tutto in una schermata senza scroll; colonna dei comandi a sinistra (larghezza fissa), tabellone a destra dimensionato sull'altezza dello schermo, numeri in proporzione al tabellone. Tablet in verticale: comandi su due colonne sopra il tabellone. |
+| 2026-12-15 | Link della partita da condividere: bottone "📎 Condividi link" in sala d'attesa, nelle impostazioni della Tombola e nel menu "Codice ▾" della barra in alto. Apre un menu con Copia link, WhatsApp (link `wa.me`, nessun servizio nostro), Email e, dove il browser lo permette (telefoni, https), "Altre app…". |
+| 2026-12-15 | Disegna e indovina, lettere: in ordine casuale, la prima a metà tempo e le altre a intervalli tempo rimasto / lettere rimaste; durante il turno escono tutte tranne l'ultima (che coinciderebbe con la fine). Sostituisce il limite di un terzo. |
+| 2026-12-15 | Home: prima le card dei giochi pronti, poi quelle in arrivo, coperte da un velo trasparente con "Prossimamente". Aggiunte le card (in arrivo) di Dadi 3D e Sinco. |
+| 2026-12-15 | Sulle card della home c'è il numero di giocatori (es. "2–12 giocatori"), preso da `minPlayers`/`maxPlayers`. |
+| 2026-12-15 | URL: si resta con i parametri (`?code=1234`, `?partita=host`) invece di percorsi tipo `/tombola/host`: funzionano senza configurare riscritture su Vercel e bastano per refresh e QR. |
+| 2026-12-15 | Disegna e indovina: regole in `docs/giochi/disegna.md`. L'host è solo lo schermo grande; il disegno si vede solo lì; risposte scritte sul telefono; 3 parole tra cui scegliere; punti anche a chi disegna. |
 | 2026-12-14 | Tombola: si entra solo fino al primo numero estratto; chi era già in partita può sempre rientrare. Vale solo per la Tombola (ogni gioco decide con `host.canJoin`). |
 | 2026-12-15 | Voce: si usa la voce italiana predefinita del browser, a velocità normale; tolta la scelta della voce (nessuna piaceva). Niente voci esterne a pagamento. Il tabellone sceglie se la voce dice solo il numero o anche la frase, anche durante la partita. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |

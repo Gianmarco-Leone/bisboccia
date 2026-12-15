@@ -52,6 +52,8 @@ export function showHome(): void {
   const drawCards = () => {
     const q = search.value.trim().toLocaleLowerCase('it')
     const list = GAMES.filter((g) => `${g.title} ${g.description}`.toLocaleLowerCase('it').includes(q))
+      // prima i giochi pronti, poi quelli in arrivo (l'ordine di src/games.ts resta dentro ai due gruppi)
+      .sort((a, b) => Number(b.ready) - Number(a.ready))
     cards.innerHTML = list.map(cardHtml).join('')
     noResults.hidden = list.length > 0
   }
@@ -93,7 +95,8 @@ function cardHtml(g: Game): string {
       <span class="card-emoji" aria-hidden="true">${g.emoji}</span>
       <span class="card-title">${escapeHtml(g.title)}</span>
       <span class="card-desc">${escapeHtml(g.description)}</span>
-      ${g.ready ? '' : '<span class="badge">In arrivo</span>'}
+      <span class="card-players">👥 ${g.minPlayers}–${g.maxPlayers} giocatori</span>
+      ${g.ready ? '' : '<span class="card-soon"><span>Prossimamente</span></span>'}
     </button>
   `
 }

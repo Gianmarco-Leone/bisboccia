@@ -3,6 +3,7 @@
 
 import QRCode from 'qrcode'
 import type { Host } from '../../net.ts'
+import { bindShare, shareHtml } from '../../share.ts'
 import { escapeHtml, joinUrl } from '../../util.ts'
 import { speak, stopSpeaking, unlockSpeech } from '../../voice.ts'
 import { DEFAULT_SEED, PRIZES, TOMBOLA, frase, generateDeck, hasPrize, randomSeed, tabelloneCards, type Card } from './data.ts'
@@ -216,6 +217,8 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     if (state.phase === 'setup') drawSetup()
     else drawGame()
     document.querySelector<HTMLElement>('#show-code')!.hidden = !entryOpen()
+    if (!entryOpen()) document.querySelector('.share-pop')?.remove()
+    bindShare(el)
   }
 
   /** Codice e QR per entrare, finché si può. */
@@ -236,6 +239,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     el.innerHTML = `
       <div class="narrow">
         ${joinHtml()}
+        ${shareHtml(host.code) /* in partita il link è nel menu "Codice" in alto */}
         <h2>Impostazioni</h2>
         <div class="tb-settings">
           <label>Più vincitori sullo stesso numero
