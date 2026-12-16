@@ -12,26 +12,18 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   entrare nella partita (dopo qualche secondo compare un messaggio di errore).
   In Wi-Fi funziona. Verificato il 2026-12-14 (PC in Wi-Fi, telefono in 5G).
 - **Causa**: molti operatori mobili usano un NAT restrittivo (CGNAT) che
-  blocca il collegamento diretto tra dispositivi. Lo STUN di Google, che usiamo
-  già, in quei casi non basta: serve un server ponte (TURN). Dipende
+  blocca il collegamento diretto tra dispositivi. Lo STUN da solo in quei casi
+  non basta: serve un server ponte (TURN). Dipende
   dall'operatore e dalla rete di entrambi i lati, per questo ad alcuni funziona
   anche in 4G/5G. Il TURN gratuito di PeerJS è stato chiuso a fine 2023
   ([issue PeerJS #1182](https://github.com/peers/peerjs/issues/1182)); Google
   non offre un TURN pubblico.
-- **Per ora**: si gioca con tutti i dispositivi in Wi-Fi. Il tema TURN è
-  rimandato (decisione del 2026-12-14), non è tra le cose da fare.
-- **Già pronto nel codice**: `src/net.ts` legge un server TURN dalle variabili
-  d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`
-  (modello in `.env.example`). Senza variabili si usa solo lo STUN, come ora.
-- **Opzione consigliata quando si riprende**: piano Free di
-  [Metered](https://metered.ca/pricing): senza carta di credito, 500 MB al mese
-  con tetto (superato il tetto smette di funzionare fino al mese dopo, nessun
-  addebito); per i nostri messaggi bastano per moltissime partite. Basta creare
-  la credenziale e mettere i tre valori in `.env.local` e su Vercel.
-- **Scartato: Cloudflare TURN**: le credenziali vanno generate da un server
-  nostro (che non abbiamo) e oltre la soglia gratuita addebita.
-- **Alternativa**: [ExpressTURN](https://www.expressturn.com/docs/peerjs)
-  (piano gratuito da 1 TB al mese, servizio meno conosciuto).
+- **Decisione (2026-12-16)**: si usa **Cloudflare Realtime TURN** con una piccola
+  funzione Vercel `/api/turn` che tiene segreta la chiave e dà credenziali
+  temporanee (dettagli e servizi scartati in CLAUDE.md → "Decisioni prese").
+  Piano B se servisse: Metered.
+- **In pausa**: piano completo, codice e guida in `docs/task/turn-cloudflare.md`
+  (non versionato). Per riprendere basta dire "lavora docs/task/turn-cloudflare.md".
 
 ## Fatto
 
@@ -56,6 +48,7 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [ ] Tombola: rivedere le "frasi per famiglie"
 - [x] **Disegna e indovina**: regole (`docs/giochi/disegna.md`) e prima versione
 - [x] Disegna e indovina: prova di Gianmarco con più dispositivi, anche su Vercel (completata il 2026-12-15)
+- [ ] **TURN** (in pausa): seguire `docs/task/turn-cloudflare.md`
 - [ ] Gli altri giochi, uno alla volta
 - [x] **Dadi 3D**: regole (`docs/giochi/dadi.md`) e prima versione
 - [x] Dadi: prova di Gianmarco con più dispositivi (completata il 2026-12-16)
