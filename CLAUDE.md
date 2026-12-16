@@ -71,6 +71,7 @@ src/
     host.ts          schermo grande: turni, timer, lettere, punti, tela
     client.ts        telefono: scelta della parola, tela e strumenti, risposte
   games/sinco/       Sinco (data.ts carte e cartelle, shared.ts tipi e disegno, host.ts, client.ts)
+  games/dadi/        Dadi (dice3d.ts tavolo 3D con fisica, shared.ts tipi e pannello, host.ts, client.ts)
 ```
 
 Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
@@ -98,7 +99,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-14 | Test dal telefono: si apre il sito anche sul Mac da `http://<IP del Mac>:5210` (non `localhost`), così il QR punta all'indirizzo giusto. |
 | 2026-12-14 | Il QR contiene l'indirizzo del sito con il codice (es. `/?code=1234`): si legge con la fotocamera del telefono, l'app non deve accedere alla fotocamera. |
 | 2026-12-14 | Vercel: produzione dal branch `main`, un'anteprima automatica per ogni branch o pull request. |
-| 2026-12-14 | Dipendenze: solo `peerjs` e `qrcode` (QR generato in locale). |
+| 2026-12-14 | Dipendenze: solo `peerjs` e `qrcode` (QR generato in locale). Dal 2026-12-16 anche `three` e `cannon-es` (MIT, solo per i Dadi). |
 | 2026-12-14 | Icone dei giochi: emoji, niente immagini. I giochi non ancora pronti si vedono nella home con l'etichetta "In arrivo" e non si possono aprire; "Casuale" sceglie solo tra quelli pronti. |
 | 2026-12-14 | Descrizione della home: "La festa è pronta, mancano solo i giocatori." (per il momento). |
 | 2026-12-14 | "Prova connessione" non è una card: è un piccolo link di servizio in fondo alla home. "Casuale" è disattivato finché non c'è almeno un gioco pronto. |
@@ -126,6 +127,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-15 | Sinco: regole in `docs/giochi/sinco.md`. 10 cartelle 5×5 fisse (seme `sinco`), una a testa assegnata a caso, massimo 10 giocatori. Vincite Centro, Angoli, Rombo, Poker, Sinco (solo 4 lati e 2 diagonali), in qualsiasi ordine; il Sinco chiude la partita. Soldi gestiti fuori dall'app. L'host sceglie se giocare (la sua cartella si vede sul tabellone). Stesse meccaniche della Tombola: segnatura automatica o manuale, "Ho vinto!" con controllo, vincite automatiche, pari merito, voce, festa, ingresso solo fino alla prima carta. Carte disegnate in CSS: solo numero (A, 2…10) e seme, niente lettere F/C/R né figure; semi con emoji, denari come moneta d'oro in CSS. I colori delle vincite sulla cartella sono un'opzione di ogni dispositivo (accesi di partenza). Il limite di 10 conta anche l'host: se l'host non gioca entrano 9 giocatori. |
 | 2026-12-15 | Segnatura a mano (Tombola e Sinco): si possono segnare solo i numeri o le carte già usciti; toccando gli altri la casella fa una piccola scossa (`nope` in `src/util.ts`). Togliere un segno si può sempre. |
 | 2026-12-15 | **Sinco collaudato**: Gianmarco l'ha provato con più dispositivi ed è pienamente funzionante. |
+| 2026-12-16 | Dadi: regole in `docs/giochi/dadi.md`. Dadi 3D con **three.js** (grafica) e **cannon-es** (fisica), librerie MIT gratuite; scartata dice-box (pesante, ferma dal 2024). Il tavolo (`dice3d.ts`) si scarica solo aprendo i Dadi (import dinamico, circa 160 KB compressi). La fisica è simulata tutta prima e poi riprodotta: così sugli altri dispositivi il disegno del dado viene girato perché si fermi sugli stessi numeri di chi ha tirato. Modalità scelta nella sala d'attesa (`modes` in `src/games.ts`, generico): "Da solo" (niente codice né giocatori, elenco dei lanci) o "Con gli altri" (ognuno lancia dal suo telefono, anche l'host; giro con l'ultimo lancio di ognuno e totale più piccolo; "Nuovo giro" e "Azzera totali"). Da 1 a 6 dadi a 6 facce, scelti su ogni dispositivo. "Scuoti il telefono per tirare" su ogni telefono (su iPhone chiede il permesso). |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |

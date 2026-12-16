@@ -1643,3 +1643,221 @@ button.sc-cell {
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+
+/* --- Sala d'attesa: modalità (es. Dadi) ---------------------------------- */
+
+.modes {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  text-align: left;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.mode:has(input:checked) {
+  border-color: var(--primary);
+}
+
+.mode input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--primary);
+}
+
+.mode span {
+  display: flex;
+  flex-direction: column;
+}
+
+.mode small {
+  color: var(--muted);
+}
+
+/* --- Dadi ---------------------------------------------------------------- */
+
+.dd-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Il tavolo: panno verde, i dadi 3D sono disegnati sopra (canvas trasparente). */
+.dd-table {
+  position: relative;
+  height: 46dvh;
+  min-height: 240px;
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 50% 40%, #2b8a5a, #1b5e3d);
+  box-shadow: inset 0 0 0 6px #5c3d2e, inset 0 0 24px rgb(0 0 0 / 0.45);
+  overflow: hidden;
+}
+
+.dd-table canvas {
+  display: block;
+}
+
+.dd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dd-panel h2 {
+  margin: 0.5rem 0 0;
+}
+
+.dd-result {
+  text-align: center;
+}
+
+.dd-result small {
+  display: block;
+  color: var(--muted);
+}
+
+.dd-result strong {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.dd-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dd-count {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+.dd-count-btn {
+  min-height: 44px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dd-count-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.dd-round {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dd-round th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: left;
+  padding: 0 0.5rem 0.3rem;
+}
+
+.dd-round td {
+  padding: 0.45rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.dd-round tr.dd-last td {
+  background: var(--warning-bg);
+}
+
+.dd-roll strong {
+  font-size: 1.2rem;
+}
+
+.dd-roll small,
+.dd-log small {
+  color: var(--muted);
+}
+
+/* Il totale è più piccolo del giro. */
+.dd-round .dd-total,
+.dd-round th:last-child {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.dd-log {
+  max-height: 40dvh;
+  overflow-y: auto;
+  margin: 0;
+  padding-left: 2.2rem;
+}
+
+.dd-log li {
+  padding: 0.2rem 0;
+}
+
+/* PC e tablet in orizzontale: tavolo grande a sinistra, pannello a destra. */
+@media (min-width: 900px) {
+  .page:has(.dd-layout) {
+    max-width: none;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .dd-layout {
+    grid-template-columns: 1fr 340px;
+    align-items: start;
+  }
+  .dd-table {
+    height: calc(100dvh - 6rem);
+  }
+}
+
+/* Dadi sul telefono: il tavolo prende quasi tutto lo schermo, risultato e comandi compatti sotto. */
+@media (max-width: 899px) {
+  .page:has(.dd-layout) {
+    padding-top: 0.75rem;
+  }
+  .dd-layout {
+    gap: 0.6rem;
+  }
+  .dd-table {
+    height: 60dvh;
+  }
+  .dd-panel {
+    gap: 0.5rem;
+  }
+  .dd-result small {
+    display: inline;
+    margin-right: 0.4rem;
+  }
+  .dd-result strong {
+    font-size: 1.35rem;
+  }
+  .dd-controls {
+    gap: 0.4rem;
+  }
+  .dd-count-btn {
+    min-height: 36px;
+    font-size: 0.9rem;
+    border-radius: 10px;
+  }
+  .dd-controls .btn {
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+  }
+  .dd-controls .check {
+    font-size: 0.9rem;
+  }
+}

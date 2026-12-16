@@ -13,6 +13,11 @@ export interface Game {
   ready: boolean
   /** Colore del gioco, usato per l'ombra della card. */
   color: string
+  /**
+   * Modalità da scegliere nella sala d'attesa (es. Dadi: da soli o con gli altri).
+   * `solo`: si gioca solo sull'host, senza codice né giocatori.
+   */
+  modes?: { id: string; label: string; hint: string; solo?: boolean }[]
 }
 
 export const MAX_PLAYERS = 12
@@ -109,8 +114,12 @@ export const GAMES: Game[] = [
     minPlayers: 1,
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#1098ad',
+    modes: [
+      { id: 'solo', label: '🎲 Da solo', hint: 'Lanci tu su questo dispositivo e vedi l\'elenco dei lanci.', solo: true },
+      { id: 'gruppo', label: '👥 Con gli altri', hint: 'Ognuno lancia dal suo telefono e tutti vedono i punteggi del giro.' },
+    ],
   },
   {
     id: 'sinco',

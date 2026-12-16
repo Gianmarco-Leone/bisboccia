@@ -160,6 +160,17 @@ async function showLobby(host: Host): Promise<void> {
   const app = render(`
     <main class="page narrow center">
       <h1>${game.emoji} ${escapeHtml(game.title)}</h1>
+      ${
+        game.modes
+          ? `<div class="modes">${game.modes
+              .map(
+                (m, i) => `<label class="mode"><input type="radio" name="mode" value="${m.id}" ${i === 0 ? 'checked' : ''}>
+                  <span><strong>${m.label}</strong><small>${m.hint}</small></span></label>`,
+              )
+              .join('')}</div>`
+          : ''
+      }
+      <div id="invite">
       <p>Invita i giocatori mandando il link:</p>
       ${shareHtml(host.code)}
       <details class="join-box">
@@ -177,6 +188,7 @@ async function showLobby(host: Host): Promise<void> {
       <h2>Giocatori</h2>
       <div id="players"></div>
       <p id="min" class="muted"></p>
+      </div>
       <div class="row center">
         <button id="cancel" class="btn btn-secondary" type="button">Annulla</button>
         <button id="start" class="btn" type="button">Inizia</button>
@@ -204,7 +216,18 @@ async function showLobby(host: Host): Promise<void> {
     goHome()
   })
 
+  // Modalità (solo alcuni giochi): "da soli" nasconde inviti e giocatori.
+  const mode = () => app.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value
+  const showMode = () => {
+    const solo = !!game.modes?.find((m) => m.id === mode())?.solo
+    app.querySelector<HTMLElement>('#invite')!.hidden = solo
+  }
+  app.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', showMode))
+  showMode()
+
   startBtn.addEventListener('click', () => {
+    // La modalità scelta è il primo stato del gioco.
+    if (mode()) host.gameState = { mode: mode() }
     host.start()
     hostGame(host)
   })

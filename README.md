@@ -57,12 +57,19 @@ bottone "Rientra".
   Sinco (un lato o una diagonale completi), che chiude la partita. Le poste si
   gestiscono fuori dall'app. Regole complete in
   [`docs/giochi/sinco.md`](docs/giochi/sinco.md).
+- **Dadi**: dadi 3D che rotolano davvero (con la fisica), da 1 a 6 a ogni
+  lancio, per qualsiasi gioco da tavolo. Nella sala d'attesa si sceglie "Da
+  solo" (si lancia su un dispositivo e si vede l'elenco dei lanci) oppure "Con
+  gli altri": ognuno lancia dal proprio telefono, i dadi rotolano su tutti gli
+  schermi e si vede la tabella del giro, con il totale di ognuno. Sui telefoni
+  si può tirare scuotendo il telefono. Regole complete in
+  [`docs/giochi/dadi.md`](docs/giochi/dadi.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
 In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
-Chi è più probabile che…, Dadi.
+Chi è più probabile che….
 
 ## Sviluppo in locale (Docker)
 
