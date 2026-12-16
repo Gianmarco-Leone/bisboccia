@@ -68,8 +68,8 @@ bottone "Rientra".
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
-In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
-Chi è più probabile che…, Quizzone di Natale, Mimo, Parole vietate,
+In arrivo: Undercover, Quiz a squadre,
+Chi è più probabile che…, Mimo, Parole vietate,
 Mercante in fiera, Puntini puntini.
 
 ## Sviluppo in locale (Docker)

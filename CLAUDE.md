@@ -43,7 +43,7 @@ partita, gli altri entrano con un codice o un QR."
 | Cloudflare Realtime TURN (deciso, non ancora attivo) | Server ponte per chi gioca con i dati mobili | 1.000 GB al mese gratuiti, poi 0,05 $/GB. Richiede un metodo di pagamento (PayPal) e non ha un tetto di spesa automatico: lo mettiamo noi nella funzione `api/turn.ts` (blocco a 500 GB al mese). Piano completo in `docs/task/turn-cloudflare.md`. |
 | STUN Google (`stun.l.google.com`) | Collegare i dispositivi attraverso i router | Gratuito, impostato in `src/net.ts`. |
 | Librerie npm `peerjs`, `qrcode`, `vite`, `typescript` | Codice | Open source (MIT / Apache-2.0). |
-| API di ricerca iTunes (non ancora usata) | Anteprime per "Indovina la canzone" | Gratuita e senza chiave. Da verificare: i termini Apple la pensano per promuovere i contenuti dello store, prima di usarla controlliamo che l'uso in un gioco sia consentito. |
+| API di ricerca iTunes (**non usata**, verificato il 2026-12-16) | Anteprime per "Indovina la canzone" (gioco scartato) | Gratuita e senza chiave, ma i termini Apple (performance-partners.apple.com/search-api) permettono le anteprime "solo per promuovere i contenuti dello store e non per scopi di intrattenimento", accanto a un badge "Download on iTunes". Un gioco a quiz non rientra. Stessa cosa per Spotify (i termini vietano i quiz senza permesso scritto). |
 
 ## Struttura del codice
 
@@ -132,7 +132,8 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-16 | **Dadi collaudati**: Gianmarco li ha provati con più dispositivi e vanno bene (anche le proporzioni sul telefono: tavolo grande, risultato e comandi compatti). |
 | 2026-12-16 | **TURN: Cloudflare Realtime TURN + una piccola funzione Vercel** (`/api/turn`). Unica eccezione al "sito completamente statico": la funzione custodisce la chiave segreta Cloudflare (variabile d'ambiente solo su Vercel, mai nel frontend) e restituisce ai browser credenziali temporanee. Motivi: Cloudflare è un'azienda quotata (NYSE: NET), 1.000 GB gratis al mese (poi 0,05 $/GB), STUN gratuito; per i nostri messaggi i consumi sono di pochi MB a serata. Contro l'abuso della funzione: credenziali brevi, risposta solo al nostro sito, controllo consumi in dashboard. Scartati: Metered (termini pensati per aziende, chiave pubblica nel frontend, quasi nessuna recensione indipendente; resta piano B), ExpressTURN (nessuna ragione sociale dichiarata), Twilio (nessuna quota gratuita), Xirsys (500 MB/mese), TURN di PeerJS (volontario, senza garanzie). Da verificare alla creazione dell'account se Cloudflare chiede la carta. Dettagli tecnici: credenziali da 12 ore, riusate nel browser per metà durata; tre indirizzi TURN (UDP 3478, TCP 80, TLS 443); la funzione risponde solo a richieste dal nostro sito (`Sec-Fetch-Site`); se `/api/turn` non risponde si usa solo lo STUN. Sostituisce le decisioni TURN del 2026-12-14 e le variabili `VITE_TURN_*`. |
 | 2026-12-16 | TURN, aggiornamento: Cloudflare Realtime chiede un metodo di pagamento e oggi non ha un tetto di spesa (solo avvisi email; il blocco automatico esiste solo per Workers e Durable Objects). Metered scartato definitivamente: i suoi termini (punto 2.2) vietano account "for personal, family or household purposes". Si resta su Cloudflare con difese nostre: blocco a 500 GB al mese nella funzione (legge i consumi dalle statistiche Cloudflare), avviso di spesa a 1 $, credenziali da 12 ore, solo richieste dal nostro sito. **Lavoro in pausa**: il codice è stato tolto dal repository e messo da parte; tutto il piano, il codice e la guida Cloudflare/Vercel sono in `docs/task/turn-cloudflare.md` (cartella `docs/task/` non versionata). Per riprendere: "lavora docs/task/turn-cloudflare.md". |
-| 2026-12-16 | Nuove card "In arrivo" nella home: **Quizzone di Natale**, **Mimo**, **Parole vietate** (il gioco delle parole proibite), **Mercante in fiera** e **Puntini puntini** (il gioco delle frasi da completare descritto da Gianmarco). Per i giochi in commercio si usano nomi nostri. Idee e domande aperte in `docs/ROADMAP.md`. Prossimo passo: le regole di Indovina la canzone. |
+| 2026-12-16 | Nuove card "In arrivo" nella home: **Mimo**, **Parole vietate** (il gioco delle parole proibite), **Mercante in fiera** e **Puntini puntini** (il gioco delle frasi da completare descritto da Gianmarco). Per i giochi in commercio si usano nomi nostri. Il "Quizzone di Natale" non è un gioco a sé: diventa la categoria "Natale" del Quiz a squadre. Idee e domande aperte in `docs/ROADMAP.md`. |
+| 2026-12-16 | **Indovina la canzone scartato**: l'API iTunes non è usabile (i termini vietano l'uso per intrattenimento) e la musica "da fuori", con l'host che fa il DJ da un'altra app, non piace. Tolta la card; regole discusse e motivi in `docs/ROADMAP.md` → "Giochi scartati". |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
@@ -149,15 +150,11 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
   Segnatura delle caselle automatica o manuale, idealmente scelta da ogni
   dispositivo (altrimenti un'unica impostazione per tutti). Con l'audio attivo
   si sente il numero e la frase della tombola romana (es. "il morto che parla").
-- **Indovina la canzone**: parte un'anteprima di un brano (API di ricerca
-  iTunes, anteprime di 30 secondi, senza chiavi); chi la riconosce preme il
-  buzzer per fermarla e dice il titolo.
 - **Undercover**: tutti hanno una parola, l'undercover ne ha una simile, uno ha
   la carta "Mr. White" senza parola.
 
 ### Chiesti da Gianmarco (in arrivo, regole da definire)
 
-- **Quizzone di Natale**: quiz a tema feste, risposte dal telefono.
 - **Mimo**: uno mima la parola che vede sul telefono, gli altri indovinano.
 - **Parole vietate**: far indovinare una parola alla propria squadra senza
   dire le parole vietate.
@@ -170,7 +167,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 ### Proposti da Claude (da provare)
 
 - **Quiz a squadre**: domande a risposta multipla sul telefono, punti a chi
-  risponde giusto e più veloce.
+  risponde giusto e più veloce. Avrà una categoria "Natale".
 - **Chi è più probabile che…**: esce una frase e tutti votano qualcuno del
   gruppo.
 - **Disegna e indovina**: uno disegna sul telefono, il disegno compare sugli

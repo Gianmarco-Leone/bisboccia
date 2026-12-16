@@ -50,8 +50,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Disegna e indovina: prova di Gianmarco con più dispositivi, anche su Vercel (completata il 2026-12-15)
 - [ ] **TURN** (in pausa): seguire `docs/task/turn-cloudflare.md`
 - [ ] Gli altri giochi, uno alla volta
-- [x] Card "In arrivo" di Quizzone di Natale, Mimo, Parole vietate, Mercante in fiera e Puntini puntini (2026-12-16)
-- [ ] **Indovina la canzone**: concordare le regole (prossimo passo)
+- [x] Card "In arrivo" di Mimo, Parole vietate, Mercante in fiera e Puntini puntini; il Quizzone di Natale diventa una categoria del Quiz a squadre (2026-12-16)
+- [x] Indovina la canzone: regole discusse, **gioco scartato** (2026-12-16)
 - [x] **Dadi 3D**: regole (`docs/giochi/dadi.md`) e prima versione
 - [x] Dadi: prova di Gianmarco con più dispositivi (completata il 2026-12-16)
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
@@ -65,24 +65,31 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 
 - (vuoto per ora)
 
+## Giochi scartati
+
+### Indovina la canzone (2026-12-16)
+
+- L'API di iTunes non si può usare: i termini Apple permettono le anteprime
+  solo per promuovere lo store, non per intrattenimento. Spotify vieta i quiz
+  senza permesso scritto.
+- Con la musica "da fuori" (l'host fa il DJ con un'altra app e mette in pausa a
+  mano) l'app non conosce il titolo e non controlla la musica: a Gianmarco non
+  piace, quindi il gioco è scartato.
+- Se si riprende: l'unica strada legale vista con onda vera e stop automatico
+  è usare file audio presenti sul dispositivo dell'host. Regole già concordate:
+  30 s, buzzer con ordine di arrivo all'host, 10 s per rispondere, risposta al
+  microfono con scrittura di riserva e tolleranza agli errori, chi sbaglia
+  riprova con penalità, punto solo per il titolo, 10 brani.
+
 ## Domande aperte sui giochi
 
-### Indovina la canzone
+### Quiz a squadre
 
-- Verificare che l'API di iTunes funzioni dal browser (CORS) e su Vercel.
-- Chi sceglie i brani: categorie già pronte (anni, generi) o l'host scrive un
-  artista/tema?
-- L'audio suona solo sul dispositivo host o su tutti?
-- La risposta si dice a voce (l'host giudica) o si scrive/sceglie sul telefono?
-
-### Quizzone di Natale
-
-- **Idea**: quiz a tema feste (tradizioni, film e canzoni di Natale, cucina,
-  curiosità). L'host fa da schermo grande con la domanda; le risposte si danno
-  dal telefono (risposta multipla), punti a chi risponde giusto e più in fretta.
-- Domande aperte: è un gioco a sé o una "categoria natalizia" del Quiz a
-  squadre? Si gioca a squadre o ognuno per sé? Quante domande per partita?
-  Chi scrive le domande (elenco nostro in un file `data.ts`)?
+- **Categoria "Natale"** (deciso il 2026-12-16, era il "Quizzone di Natale"):
+  domande a tema feste (tradizioni, film e canzoni di Natale, cucina,
+  curiosità), da scegliere insieme alle altre categorie.
+- Domande aperte: a squadre o ognuno per sé? Quante domande per partita? Chi
+  scrive le domande (elenco nostro in un file `data.ts`)?
 
 ### Mimo
 
