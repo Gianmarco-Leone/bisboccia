@@ -58,7 +58,7 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Disegna e indovina: prova di Gianmarco con più dispositivi, anche su Vercel (completata il 2026-12-15)
 - [ ] Gli altri giochi, uno alla volta
 - [x] **Dadi 3D**: regole (`docs/giochi/dadi.md`) e prima versione
-- [ ] Dadi: prova di Gianmarco con più dispositivi
+- [x] Dadi: prova di Gianmarco con più dispositivi (completata il 2026-12-16)
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
 - [x] Sinco: prova di Gianmarco con più dispositivi (completata il 2026-12-15)
 - [x] Link da condividere e numero di giocatori sulle card
