@@ -69,7 +69,8 @@ bottone "Rientra".
   collegati.
 
 In arrivo: Indovina la canzone, Undercover, Quiz a squadre,
-Chi è più probabile che….
+Chi è più probabile che…, Quizzone di Natale, Mimo, Parole vietate,
+Mercante in fiera, Puntini puntini.
 
 ## Sviluppo in locale (Docker)
 

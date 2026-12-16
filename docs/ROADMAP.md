@@ -50,6 +50,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Disegna e indovina: prova di Gianmarco con più dispositivi, anche su Vercel (completata il 2026-12-15)
 - [ ] **TURN** (in pausa): seguire `docs/task/turn-cloudflare.md`
 - [ ] Gli altri giochi, uno alla volta
+- [x] Card "In arrivo" di Quizzone di Natale, Mimo, Parole vietate, Mercante in fiera e Puntini puntini (2026-12-16)
+- [ ] **Indovina la canzone**: concordare le regole (prossimo passo)
 - [x] **Dadi 3D**: regole (`docs/giochi/dadi.md`) e prima versione
 - [x] Dadi: prova di Gianmarco con più dispositivi (completata il 2026-12-16)
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
@@ -72,6 +74,68 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   artista/tema?
 - L'audio suona solo sul dispositivo host o su tutti?
 - La risposta si dice a voce (l'host giudica) o si scrive/sceglie sul telefono?
+
+### Quizzone di Natale
+
+- **Idea**: quiz a tema feste (tradizioni, film e canzoni di Natale, cucina,
+  curiosità). L'host fa da schermo grande con la domanda; le risposte si danno
+  dal telefono (risposta multipla), punti a chi risponde giusto e più in fretta.
+- Domande aperte: è un gioco a sé o una "categoria natalizia" del Quiz a
+  squadre? Si gioca a squadre o ognuno per sé? Quante domande per partita?
+  Chi scrive le domande (elenco nostro in un file `data.ts`)?
+
+### Mimo
+
+- **Idea**: a turno un giocatore riceve sul telefono una parola o un titolo
+  (film, mestiere, animale, oggetto…) e la mima senza parlare; gli altri
+  indovinano a voce. Timer sullo schermo grande.
+- Domande aperte: a squadre o ognuno per sé? Chi decide che la risposta è
+  giusta (chi mima preme "Indovinato!" e sceglie chi ha indovinato)? Punti a
+  chi indovina e a chi mima? Categorie e difficoltà da scegliere?
+
+### Parole vietate
+
+- **Idea** (sul modello del gioco delle parole proibite, con nome nostro): due
+  squadre. Chi spiega vede sul telefono una parola da far indovinare e 4–5
+  parole vietate che non può dire. La squadra avversaria vede la carta e preme
+  il cicalino se sente una parola vietata. Un minuto a turno, un punto per ogni
+  parola indovinata, si può passare.
+- Domande aperte: squadre fatte a caso o scelte dall'host? Quanti "passo" per
+  turno? Penalità per il cicalino? Elenco delle carte da preparare in italiano.
+
+### Mercante in fiera
+
+- **Regole classiche**: due mazzi uguali di carte illustrate. Il banditore
+  mette all'asta le carte del primo mazzo e ognuno compra quelle che vuole.
+  Dal secondo mazzo si mettono da parte, coperte, alcune carte vincenti (di
+  solito 3, con premi diversi). Poi si girano una alla volta le carte rimaste
+  del secondo mazzo: chi ha la carta uguale la perde. Durante il gioco ci si
+  possono vendere e scambiare le carte. Alla fine si scoprono le carte vincenti
+  e chi ha le carte uguali vince i premi.
+- **Idea per l'app**: l'host fa da banditore e da schermo, ognuno vede le sue
+  carte sul telefono; asta e scambi dal telefono. Soldi e premi gestiti fuori
+  dall'app (come nel Sinco) oppure con fiches virtuali.
+- Domande aperte: illustrazioni delle carte (emoji? disegni nostri?), quante
+  carte e quante vincenti, come si fa l'asta (rilanci dal telefono o a voce
+  con l'host che assegna), come si fanno gli scambi.
+
+### Puntini puntini
+
+- **Regole descritte da Gianmarco** (nome nostro, per non usare quello di
+  giochi in commercio): ognuno pesca un certo numero di carte con parole o
+  frasi. A turno un giocatore pesca dal mazzo una carta con una frase e dei
+  puntini di sospensione; gli altri scelgono tra le proprie carte quella da
+  mettere al posto dei puntini. Chi ha pescato sceglie la risposta che lo ha
+  fatto ridere di più: chi l'ha giocata scarta quella carta e diventa il
+  prossimo a pescare. **Vince chi resta per primo senza carte.**
+- **Idea per l'app**: la frase compare sullo schermo grande e sui telefoni;
+  ognuno sceglie la carta dal telefono; le risposte si mostrano anonime e in
+  ordine casuale, così chi giudica non sa di chi sono.
+- Domande aperte: quante carte a testa all'inizio? Una frase con due spazi
+  vuole due carte o una carta con una coppia di parole? Le carte non scelte
+  tornano in mano a tutti (solo il vincitore scarta)? Contenuti: per famiglie,
+  per adulti o entrambi (scelta dell'host)? Elenco di frasi e risposte da
+  scrivere in italiano.
 
 ### Undercover
 

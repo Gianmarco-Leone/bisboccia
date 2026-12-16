@@ -132,6 +132,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-16 | **Dadi collaudati**: Gianmarco li ha provati con più dispositivi e vanno bene (anche le proporzioni sul telefono: tavolo grande, risultato e comandi compatti). |
 | 2026-12-16 | **TURN: Cloudflare Realtime TURN + una piccola funzione Vercel** (`/api/turn`). Unica eccezione al "sito completamente statico": la funzione custodisce la chiave segreta Cloudflare (variabile d'ambiente solo su Vercel, mai nel frontend) e restituisce ai browser credenziali temporanee. Motivi: Cloudflare è un'azienda quotata (NYSE: NET), 1.000 GB gratis al mese (poi 0,05 $/GB), STUN gratuito; per i nostri messaggi i consumi sono di pochi MB a serata. Contro l'abuso della funzione: credenziali brevi, risposta solo al nostro sito, controllo consumi in dashboard. Scartati: Metered (termini pensati per aziende, chiave pubblica nel frontend, quasi nessuna recensione indipendente; resta piano B), ExpressTURN (nessuna ragione sociale dichiarata), Twilio (nessuna quota gratuita), Xirsys (500 MB/mese), TURN di PeerJS (volontario, senza garanzie). Da verificare alla creazione dell'account se Cloudflare chiede la carta. Dettagli tecnici: credenziali da 12 ore, riusate nel browser per metà durata; tre indirizzi TURN (UDP 3478, TCP 80, TLS 443); la funzione risponde solo a richieste dal nostro sito (`Sec-Fetch-Site`); se `/api/turn` non risponde si usa solo lo STUN. Sostituisce le decisioni TURN del 2026-12-14 e le variabili `VITE_TURN_*`. |
 | 2026-12-16 | TURN, aggiornamento: Cloudflare Realtime chiede un metodo di pagamento e oggi non ha un tetto di spesa (solo avvisi email; il blocco automatico esiste solo per Workers e Durable Objects). Metered scartato definitivamente: i suoi termini (punto 2.2) vietano account "for personal, family or household purposes". Si resta su Cloudflare con difese nostre: blocco a 500 GB al mese nella funzione (legge i consumi dalle statistiche Cloudflare), avviso di spesa a 1 $, credenziali da 12 ore, solo richieste dal nostro sito. **Lavoro in pausa**: il codice è stato tolto dal repository e messo da parte; tutto il piano, il codice e la guida Cloudflare/Vercel sono in `docs/task/turn-cloudflare.md` (cartella `docs/task/` non versionata). Per riprendere: "lavora docs/task/turn-cloudflare.md". |
+| 2026-12-16 | Nuove card "In arrivo" nella home: **Quizzone di Natale**, **Mimo**, **Parole vietate** (il gioco delle parole proibite), **Mercante in fiera** e **Puntini puntini** (il gioco delle frasi da completare descritto da Gianmarco). Per i giochi in commercio si usano nomi nostri. Idee e domande aperte in `docs/ROADMAP.md`. Prossimo passo: le regole di Indovina la canzone. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
@@ -153,6 +154,18 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
   buzzer per fermarla e dice il titolo.
 - **Undercover**: tutti hanno una parola, l'undercover ne ha una simile, uno ha
   la carta "Mr. White" senza parola.
+
+### Chiesti da Gianmarco (in arrivo, regole da definire)
+
+- **Quizzone di Natale**: quiz a tema feste, risposte dal telefono.
+- **Mimo**: uno mima la parola che vede sul telefono, gli altri indovinano.
+- **Parole vietate**: far indovinare una parola alla propria squadra senza
+  dire le parole vietate.
+- **Mercante in fiera**: asta delle carte, poi si girano le carte e vince chi
+  tiene quelle uguali alle carte vincenti.
+- **Puntini puntini**: si completa una frase con una delle proprie carte; chi
+  fa ridere di più chi ha pescato scarta la carta e pesca la frase dopo. Vince
+  chi resta senza carte.
 
 ### Proposti da Claude (da provare)
 
