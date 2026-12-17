@@ -43,6 +43,7 @@ partita, gli altri entrano con un codice o un QR."
 | Cloudflare Realtime TURN (deciso, non ancora attivo) | Server ponte per chi gioca con i dati mobili | 1.000 GB al mese gratuiti, poi 0,05 $/GB. Richiede un metodo di pagamento (PayPal) e non ha un tetto di spesa automatico: lo mettiamo noi nella funzione `api/turn.ts` (blocco a 500 GB al mese). Piano completo in `docs/task/turn-cloudflare.md`. |
 | STUN Google (`stun.l.google.com`) | Collegare i dispositivi attraverso i router | Gratuito, impostato in `src/net.ts`. |
 | Librerie npm `peerjs`, `qrcode`, `vite`, `typescript` | Codice | Open source (MIT / Apache-2.0). |
+| Caratteri Press Start 2P e Rubik (presi dai pacchetti Fontsource, file in `public/fonts/`) | Grafica in stile sala giochi | Gratuiti, licenza SIL Open Font License 1.1: si possono usare e distribuire anche dentro il sito. Nessun servizio esterno a runtime. |
 | API di ricerca iTunes (**non usata**, verificato il 2026-12-16) | Anteprime per "Indovina la canzone" (gioco scartato) | Gratuita e senza chiave, ma i termini Apple (performance-partners.apple.com/search-api) permettono le anteprime "solo per promuovere i contenuti dello store e non per scopi di intrattenimento", accanto a un badge "Download on iTunes". Un gioco a quiz non rientra. Stessa cosa per Spotify (i termini vietano i quiz senza permesso scritto). |
 
 ## Struttura del codice
@@ -57,7 +58,7 @@ src/
   celebrate.ts       festa a schermo per le vincite (coriandoli, festoni, emoji), solo CSS
   share.ts           bottone "Condividi link" (Copia, WhatsApp, Email, altre app)
   voice.ts           voce italiana predefinita del browser (Web Speech API)
-  style.css          tutto lo stile
+  style.css          tutto lo stile (palette e caratteri in cima)
   screens/           home, creazione partita e sala d'attesa (host), ingresso (giocatori)
   games/index.ts     cornice comune dei giochi (barra in alto, uscita)
   games/<gioco>.ts   giochi piccoli: un file con la parte host e la parte giocatore
@@ -76,6 +77,8 @@ src/
   games/quiz/        Quiz a squadre (questions.ts categorie e domande, shared.ts tipi e pezzi comuni,
                      host.ts schermo grande con domande, tempo e punti, client.ts telefono)
 ```
+
+`public/fonts/` contiene i due caratteri (Press Start 2P e Rubik, licenza SIL OFL) con le loro licenze.
 
 Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 `game`, `ping`. Giocatore → host: `join`, `game`, `ping`. Il contenuto di
@@ -137,6 +140,8 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-16 | Nuove card "In arrivo" nella home: **Mimo**, **Parole vietate** (il gioco delle parole proibite), **Mercante in fiera** e **Puntini puntini** (il gioco delle frasi da completare descritto da Gianmarco). Per i giochi in commercio si usano nomi nostri. Il "Quizzone di Natale" non è un gioco a sé: diventa la categoria "Natale" del Quiz a squadre. Idee e domande aperte in `docs/ROADMAP.md`. |
 | 2026-12-16 | **Indovina la canzone scartato**: l'API iTunes non è usabile (i termini vietano l'uso per intrattenimento) e la musica "da fuori", con l'host che fa il DJ da un'altra app, non piace. Tolta la card; regole discusse e motivi in `docs/ROADMAP.md` → "Giochi scartati". |
 | 2026-12-17 | Quiz a squadre: regole in `docs/giochi/quiz.md`. L'host è lo schermo grande e non gioca; domanda e 4 risposte anche sul telefono. Modalità nella sala d'attesa: "Ognuno per sé" o "A squadre" (2–4 squadre a colori, formate a caso con "Rimescola", l'host sposta un giocatore toccandolo; punteggio di squadra = media dei suoi giocatori). Domande scritte da noi in `src/games/quiz/questions.ts`, nessun servizio esterno: 9 categorie (Natale, Cultura generale, Geografia, Storia, Scienza e natura, Cinema e TV, Musica, Sport, Cibo e cucina), circa 30 domande ciascuna, una domanda non si ripete finché non sono uscite tutte. Impostazioni: categorie (tutte), 10/**15**/20 domande, 15/**20**/30 secondi. Risposta non modificabile; la domanda finisce allo scadere o quando hanno risposto tutti; risposta giusta da 100 a 50 punti in base alla velocità, niente penalità; dopo 8 secondi domanda successiva in automatico, con "Pausa" e "Avanti". |
+| 2026-12-17 | **Grafica in stile sala giochi** (proposta con anteprima, approvata da Gianmarco). Solo tema scuro: sfondo notte blu-viola (`#15102e`) con alone in cima e, nella home, una griglia luminosa in prospettiva in basso. Insegna "BISBOCCIA" in carattere pixel con alone rosa neon. Bottoni "da cabinato": angoli arrotondati (non più a pillola) e rilievo sotto che si abbassa quando li premi; il principale è giallo (`#ffd23f`) con testo scuro. Codice della partita in pixel giallo luminoso. Card dei giochi con bordo acceso come un neon nel colore del gioco (schiarito in CSS, `--game-color` resta in `src/games.ts`); quelle in arrivo restano spente. Quiz: le 4 risposte sono bottoni pieni colorati (viola, verde acqua, arancio, rosa) con testo bianco; la propria risposta ha una cornice chiara, la giusta diventa verde. Sinco: carta segnata in rosa neon, per non confonderla con il giallo del "Centro". Il QR resta nero su bianco e la tela di Disegna resta bianca. Caratteri gratuiti con licenza SIL OFL, salvati in `public/fonts/` (nessuna libreria npm né servizio esterno): **Press Start 2P** solo per insegna, codice, pallina della Tombola e lettere del Quiz; **Rubik** per tutto il resto. Dimensioni dei testi invariate, niente scritte lampeggianti. Sostituisce l'ombra leggera delle card del 2026-12-14. |
+| 2026-12-17 | Tombola, ingresso (impostazioni e tabellone, finché si può entrare cioè fino al primo numero): in cima il bottone "📎 Condividi link" e sotto una tendina "🔢 Codice e QR" (stessa grafica del riquadro, bordo tratteggiato e codice pixel), **chiusa all'inizio**; resta aperta o chiusa come l'ha lasciata l'host anche quando la pagina si ridisegna. Nel tabellone su PC codice e QR sono un po' più piccoli per stare nella colonna di sinistra, e lo spazio tra le 6 cartelle del tabellone è passato da `1cqi` a `1.6cqi`. Sinco per ora resta con il riquadro sempre aperto. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |

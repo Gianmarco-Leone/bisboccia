@@ -2,7 +2,7 @@
 // Solo CSS e qualche elemento HTML, niente librerie.
 
 const EMOJIS = ['🎉', '🎊', '🥳', '⭐', '🍾', '🎈']
-const COLORS = ['#e03131', '#f59f00', '#2f9e44', '#1c7ed6', '#ae3ec9', '#f06595']
+const COLORS = ['#ff4f9a', '#ffd23f', '#35e0ff', '#3ddc84', '#b388ff', '#ff8a3d']
 
 /** Mostra la festa per qualche secondo. `big` = più coriandoli (es. per la tombola). */
 export function celebrate(text: string, big = false): void {

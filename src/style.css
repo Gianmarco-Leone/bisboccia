@@ -1,40 +1,70 @@
+/* Caratteri salvati dentro il sito (public/fonts, licenza SIL OFL, nessun servizio esterno).
+   Press Start 2P (pixel) solo per insegna, codice della partita e numeri grandi; Rubik per tutto il resto. */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/press-start-2p.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/rubik.woff2') format('woff2');
+}
+
 :root {
   /* =====================================================================
-     PALETTE — per cambiare i colori dell'app basta modificare questo blocco.
-     I colori dei singoli giochi (ombre delle card) sono in src/games.ts.
+     PALETTE — tema "sala giochi": notte blu-viola, insegna al neon, bottoni
+     da cabinato. Per cambiare i colori dell'app basta modificare questo blocco.
+     I colori dei singoli giochi (bordo luminoso delle card) sono in src/games.ts.
      ===================================================================== */
 
   /* Sfondi */
-  --bg: #fff8ef; /* sfondo della pagina */
-  --surface: #ffffff; /* card, campi di testo, riquadri */
-  --overlay: rgb(42 32 36 / 0.6); /* velo scuro dietro le finestre in primo piano */
+  --bg: #15102e; /* sfondo della pagina */
+  --bg-glow: #2a1e63; /* alone più chiaro in cima alla pagina */
+  --surface: #251d52; /* card, riquadri */
+  --input-bg: #1d1640; /* campi di testo */
+  --overlay: rgb(5 3 15 / 0.72); /* velo scuro dietro le finestre in primo piano */
 
   /* Testi */
-  --text: #2a2024; /* testo principale */
-  --muted: #7a6d72; /* testo secondario, descrizioni */
+  --text: #fff6e6; /* testo principale */
+  --muted: #bfb6e6; /* testo secondario, descrizioni */
 
-  /* Colore principale: titolo, bottoni, codice della partita */
-  --primary: #d9480f;
-  --primary-dark: #b23a0b; /* primario al passaggio del mouse */
-  --on-primary: #ffffff; /* testo sopra il primario */
+  /* Colore principale: bottoni, codice della partita, numeri usciti */
+  --primary: #ffd23f;
+  --primary-dark: #c99a00; /* rilievo sotto il bottone principale */
+  --on-primary: #1a1233; /* testo sopra il primario */
 
   /* Colore secondario: bottoni secondari, etichette, chip */
-  --secondary: #f3e7da;
-  --secondary-dark: #ecdccb; /* secondario al passaggio del mouse */
+  --secondary: #3a2f7a;
+  --secondary-dark: #241c55; /* rilievo sotto il bottone secondario */
+
+  /* Neon: insegna, accenti, selezione */
+  --neon: #ff4f9a; /* insegna "Bisboccia" */
+  --focus: #35e0ff; /* bordo dei campi e dei bottoni selezionati con la tastiera */
 
   /* Bordi */
-  --border: #ecdccb;
+  --border: #3b2f7a;
 
   /* Messaggi */
-  --warning-bg: #fff3bf; /* avvisi */
-  --danger: #c92a2a; /* testo degli errori */
-  --danger-bg: #ffe3e3; /* sfondo degli errori */
-  --ok: #2b8a3e; /* conferme */
+  --warning-bg: #5a4412; /* avvisi (testo chiaro sopra) */
+  --danger: #ff8080; /* testo degli errori */
+  --danger-bg: #4a1630; /* sfondo degli errori */
+  --ok: #3ddc84; /* conferme */
 
   /* Forme */
   --radius: 16px;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Caratteri */
+  --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+
+  color-scheme: dark; /* controlli del browser (tendine, caselle, barre) scuri */
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.5;
   color: var(--text);
@@ -49,6 +79,30 @@
 body {
   margin: 0;
   min-height: 100vh;
+  background: radial-gradient(120% 60% at 50% 0%, var(--bg-glow), var(--bg) 65%) no-repeat, var(--bg);
+}
+
+/* Home: griglia luminosa in prospettiva in fondo allo schermo, come i vecchi cabinati. */
+body:has(.hero)::after {
+  content: '';
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 30vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent 0 calc(100% - 2px), rgb(255 79 154 / 0.3) 0) 0 0 / 100% 36px,
+    linear-gradient(90deg, transparent 0 calc(100% - 2px), rgb(53 224 255 / 0.22) 0) 0 0 / 64px 100%;
+  transform: perspective(280px) rotateX(60deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 h1,
@@ -120,30 +174,42 @@ code {
   font: inherit;
   font-weight: 700;
   border: none;
-  border-radius: 999px;
+  border-radius: 14px;
   padding: 0.8rem 1.6rem;
   min-height: 52px;
   background: var(--primary);
   color: var(--on-primary);
   cursor: pointer;
+  /* rilievo sotto: premuto, il bottone si abbassa come quello di un cabinato */
+  box-shadow: 0 5px 0 var(--primary-dark);
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s,
+    filter 0.1s;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--primary-dark);
+  filter: brightness(1.08);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--primary-dark);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .btn-secondary {
   background: var(--secondary);
   color: var(--text);
+  box-shadow: 0 5px 0 var(--secondary-dark);
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: var(--secondary-dark);
+.btn-secondary:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--secondary-dark);
 }
 
 .btn-small {
@@ -170,15 +236,21 @@ code {
   width: 100%;
   min-height: 52px;
   padding: 0.6rem 1rem;
-  border: 2px solid var(--border);
+  border: 3px solid var(--border);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--input-bg);
   color: var(--text);
 }
 
-.input:focus {
+.input::placeholder {
+  color: #8f86bd;
+}
+
+.input:focus,
+.input:focus-visible {
   outline: none;
-  border-color: var(--primary);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(53 224 255 / 0.25);
 }
 
 .input-code {
@@ -222,10 +294,18 @@ button.chip {
   padding: 1rem 0;
 }
 
+/* Insegna al neon */
 .hero h1 {
-  font-size: clamp(2.4rem, 9vw, 3.6rem);
-  color: var(--primary);
-  margin-bottom: 0.2em;
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 7.5vw, 3.2rem);
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0.6em 0 0.5em;
+  text-shadow:
+    0 0 6px var(--neon),
+    0 0 18px var(--neon),
+    0.08em 0.08em 0 #7a1a4a;
 }
 
 .tagline {
@@ -258,7 +338,7 @@ button.chip {
   gap: 0.3rem;
   padding: 1.2rem;
   background: var(--surface);
-  border: 2px solid var(--border);
+  border: 3px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
   cursor: pointer;
@@ -269,14 +349,15 @@ button.chip {
 }
 
 .card:not(:disabled) {
-  /* ombra leggera nel colore del gioco (--game-color, da src/games.ts) */
-  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--game-color) 55%, transparent);
+  /* bordo acceso come un neon nel colore del gioco (--game-color, da src/games.ts), schiarito */
+  --neon-color: color-mix(in srgb, var(--game-color) 75%, #fff);
+  border-color: var(--neon-color);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--neon-color) 50%, transparent);
 }
 
 .card:hover:not(:disabled) {
-  border-color: var(--game-color);
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px -6px color-mix(in srgb, var(--game-color) 70%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--neon-color) 75%, transparent);
 }
 
 .card:disabled {
@@ -303,8 +384,8 @@ button.chip {
   padding-top: 0.5rem;
   align-self: center;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--neon-color, var(--muted));
 }
 
 .card-soon {
@@ -313,14 +394,14 @@ button.chip {
   display: grid;
   place-items: center;
   border-radius: inherit;
-  background: rgb(255 248 239 / 0.55); /* --bg trasparente */
+  background: rgb(21 16 46 / 0.55); /* --bg trasparente */
 }
 
 .card-soon span {
   padding: 0.35rem 1rem;
   border-radius: 999px;
-  background: var(--text);
-  color: var(--surface);
+  background: #000;
+  color: var(--primary);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -348,20 +429,25 @@ button.chip {
 
 /* --- Sala d'attesa ----------------------------------------------------- */
 
+/* Codice della partita: cifre pixel gialle e luminose, leggibili anche dalla TV. */
 .code {
-  font-size: clamp(3rem, 16vw, 3.5rem);
-  font-weight: 800;
-  letter-spacing: 0.15em;
+  font-family: var(--font-pixel);
+  font-size: clamp(2.4rem, 13vw, 3rem);
+  font-weight: 400;
+  letter-spacing: 0.12em;
   color: var(--primary);
-  line-height: 1.1;
-  margin: 0.2em 0;
+  line-height: 1.2;
+  margin: 0.4em 0;
+  text-shadow:
+    0 0 12px rgb(255 210 63 / 0.5),
+    0.08em 0.08em 0 #6b4f00;
 }
 
 .qr {
   width: min(200px, 55vw); /* abbastanza grande da leggerlo con il telefono a un paio di metri */
   height: auto;
   border-radius: 12px;
-  background: var(--surface);
+  background: #fff; /* il QR resta nero su bianco: la fotocamera lo legge meglio */
   padding: 8px;
 }
 
@@ -378,7 +464,7 @@ button.chip {
   align-items: center;
   padding: 0.6rem 1rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 12px;
   margin-bottom: 0.5rem;
 }
@@ -411,8 +497,8 @@ button.chip {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--input-bg);
+  border-bottom: 2px solid var(--border);
   font-weight: 700;
 }
 
@@ -452,6 +538,7 @@ button.chip {
 
 .overlay-box {
   background: var(--surface);
+  border: 3px solid var(--border);
   border-radius: var(--radius);
   padding: 1.5rem;
   max-width: 420px;
@@ -618,8 +705,14 @@ button.chip {
   .tb-side .tb-group {
     display: contents;
   }
-  .tb-side .tb-entry {
+  .tb-side .tb-entry, /* Sinco: riquadro con codice e QR */
+  .tb-side .tb-join-box {
     order: -1;
+  }
+  .tb-side .tb-entry {
+    background: var(--bg);
+  }
+  .tb-side .tb-entry-box {
     background: var(--bg);
   }
 }
@@ -638,10 +731,11 @@ button.chip {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 2rem;
-  font-weight: 800;
+  font-family: var(--font-pixel);
+  font-size: 1.5rem;
   color: var(--on-primary);
-  background: var(--primary);
+  background: radial-gradient(circle at 35% 30%, #fff3b0 0 10%, var(--primary) 45%, var(--primary-dark));
+  box-shadow: 0 0 18px rgb(255 210 63 / 0.45);
 }
 
 .tb-phrase {
@@ -717,17 +811,18 @@ button.chip {
 }
 
 .tb-num.last {
-  outline: 0.5cqi solid var(--text);
+  outline: 0.5cqi solid var(--focus);
   outline-offset: 0.2cqi;
+  box-shadow: 0 0 2cqi var(--focus);
 }
 
 /* Spazi tra i 6 blocchi-cartella del tabellone */
 .tb-num.gap-left {
-  margin-left: 1cqi;
+  margin-left: 1.6cqi;
 }
 
 .tb-num.gap-top {
-  margin-top: 1cqi;
+  margin-top: 1.6cqi;
 }
 
 /* Cartelle dei giocatori 3 × 9 */
@@ -895,8 +990,44 @@ button.tb-cell {
   margin: 0;
 }
 
+/* Le cifre pixel sono larghe: a 2.2rem codice + QR superavano il riquadro (QR fuori a sinistra). */
+/* Tombola: "Condividi link" e sotto la tendina (chiusa all'inizio) con codice e QR.
+   La tendina ha la stessa grafica del riquadro: bordo tratteggiato, codice pixel giallo. */
+.tb-join-box {
+  margin-bottom: 1rem;
+}
+
+.tb-side .tb-join-box {
+  margin-bottom: 0;
+}
+
+.tb-join-box .share {
+  margin: 0 auto 0.75rem;
+}
+
+.tb-entry-box {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tb-entry-box summary {
+  padding: 0.7rem 1rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tb-entry-box .tb-entry {
+  margin: 0;
+  padding-top: 0;
+  border: none;
+  background: none;
+}
+
 .tb-entry .code {
-  font-size: 2.2rem;
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
   margin: 0;
 }
 
@@ -905,6 +1036,7 @@ button.tb-cell {
 }
 
 .tb-entry-qr {
+  flex: none;
   width: 96px;
   height: auto;
 }
@@ -1060,6 +1192,7 @@ button.tb-cell {
 .dr-timer.hurry {
   background: var(--primary);
   color: var(--on-primary);
+  box-shadow: 0 0 14px rgb(255 210 63 / 0.6);
 }
 
 .dr-board {
@@ -1067,7 +1200,7 @@ button.tb-cell {
   aspect-ratio: 4 / 3;
   width: 100%;
   margin: 0 auto;
-  border: 1px solid var(--border);
+  border: 3px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   background: #fff;
@@ -1090,11 +1223,11 @@ button.tb-cell {
   padding: 1rem;
   text-align: center;
   font-size: 1.3rem;
-  background: rgb(255 255 255 / 0.92);
+  background: rgb(21 16 46 / 0.92);
 }
 
 .dr-cover.light {
-  background: rgb(255 255 255 / 0.5);
+  background: rgb(21 16 46 / 0.55);
   justify-content: flex-start;
 }
 
@@ -1352,7 +1485,10 @@ button.tb-cell {
   padding: 1rem 2rem;
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 20px 50px -15px rgb(0 0 0 / 0.4);
+  border: 3px solid var(--primary);
+  box-shadow:
+    0 0 30px rgb(255 210 63 / 0.5),
+    0 20px 50px -15px rgb(0 0 0 / 0.6);
   font-size: clamp(1.6rem, 6vw, 3rem);
   font-weight: 800;
   text-align: center;
@@ -1505,10 +1641,9 @@ button.sc-cell {
 
 .sc-cell .sc-card { --cols: 5; }
 
-/* Carta segnata: il fagiolo sopra, come al tavolo. */
-/* Carta segnata: casella arancione, carta scurita e fagiolo grande. */
+/* Carta segnata: casella rosa neon (diversa dai colori delle vincite), carta scurita e fagiolo grande. */
 .sc-cell.marked {
-  background: var(--primary);
+  background: var(--neon);
 }
 
 .sc-cell.marked .sc-card {
@@ -1697,7 +1832,10 @@ button.sc-cell {
   min-height: 240px;
   border-radius: var(--radius);
   background: radial-gradient(ellipse at 50% 40%, #2b8a5a, #1b5e3d);
-  box-shadow: inset 0 0 0 6px #5c3d2e, inset 0 0 24px rgb(0 0 0 / 0.45);
+  box-shadow:
+    inset 0 0 0 6px var(--border),
+    inset 0 0 24px rgb(0 0 0 / 0.45),
+    0 0 18px rgb(53 224 255 / 0.25);
   overflow: hidden;
 }
 
@@ -1881,19 +2019,21 @@ button.sc-cell {
 }
 
 .qz-answer {
-  --c: #7048e8;
+  --c: #6a3fe0;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
   min-height: 3.5rem;
   padding: 0.6rem 0.9rem;
-  border: 3px solid var(--c);
+  border: 0;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--c) 10%, var(--surface));
-  color: var(--text);
+  background: var(--c);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 55%, #000);
+  color: #fff;
   font: inherit;
   font-size: 1.1rem;
+  font-weight: 700;
   text-align: left;
 }
 
@@ -1902,19 +2042,20 @@ button.qz-answer {
 }
 
 button.qz-answer:active {
-  transform: scale(0.98);
+  transform: translateY(5px);
+  box-shadow: none;
 }
 
 .qz-a1 {
-  --c: #1098ad;
+  --c: #0b7f8f;
 }
 
 .qz-a2 {
-  --c: #f76707;
+  --c: #d9480f;
 }
 
 .qz-a3 {
-  --c: #d6336c;
+  --c: #c2255c;
 }
 
 .qz-letter {
@@ -1924,26 +2065,33 @@ button.qz-answer:active {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--c);
+  background: rgb(0 0 0 / 0.28);
   color: #fff;
-  font-weight: 800;
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
 }
 
 .qz-text small {
   display: block;
   font-size: 0.85rem;
-  color: var(--muted);
+  font-weight: 400;
+  opacity: 0.9;
 }
 
+/* La mia risposta: cornice chiara intorno al bottone. */
 .qz-answer.mine {
-  background: color-mix(in srgb, var(--c) 30%, var(--surface));
-  font-weight: 700;
+  outline: 4px solid var(--text);
+  outline-offset: 3px;
 }
 
 .qz-answer.right {
   --c: var(--ok);
-  background: color-mix(in srgb, var(--ok) 20%, var(--surface));
-  font-weight: 700;
+  color: #0d2a19;
+}
+
+.qz-answer.right .qz-letter {
+  background: rgb(0 0 0 / 0.15);
+  color: #0d2a19;
 }
 
 .qz-answer.wrong {

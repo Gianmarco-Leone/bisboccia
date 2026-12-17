@@ -221,18 +221,30 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     document.querySelector<HTMLElement>('#show-code')!.hidden = !entryOpen()
     if (!entryOpen()) document.querySelector('.share-pop')?.remove()
     bindShare(el)
+    // La tendina con codice e QR resta come l'ha lasciata l'host anche quando la pagina si ridisegna.
+    el.querySelector<HTMLDetailsElement>('.tb-entry-box')?.addEventListener('toggle', (e) => {
+      entryShown = (e.target as HTMLDetailsElement).open
+    })
   }
 
-  /** Codice e QR per entrare, finché si può. */
+  /** La tendina con codice e QR è chiusa all'inizio. */
+  let entryShown = false
+
+  /** Finché si può entrare: bottone "Condividi link" e, sotto, la tendina con codice e QR. */
   const joinHtml = () =>
     entryOpen()
-      ? `<div class="tb-entry">
-          ${qr ? `<img class="tb-entry-qr" src="${qr}" alt="QR code per entrare nella partita">` : ''}
-          <div>
-            <p>Codice per entrare</p>
-            <div class="code">${host.code}</div>
-            <p class="muted">fino al primo numero estratto</p>
-          </div>
+      ? `<div class="tb-join-box">
+          ${shareHtml(host.code) /* dopo il primo numero il link non serve più */}
+          <details class="tb-entry-box" ${entryShown ? 'open' : ''}>
+            <summary>🔢 Codice e QR</summary>
+            <div class="tb-entry">
+              ${qr ? `<img class="tb-entry-qr" src="${qr}" alt="QR code per entrare nella partita">` : ''}
+              <div>
+                <div class="code">${host.code}</div>
+                <p class="muted">fino al primo numero estratto</p>
+              </div>
+            </div>
+          </details>
         </div>`
       : ''
 
@@ -241,7 +253,6 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     el.innerHTML = `
       <div class="narrow">
         ${joinHtml()}
-        ${shareHtml(host.code) /* in partita il link è nel menu "Codice" in alto */}
         <h2>Impostazioni</h2>
         <div class="tb-settings">
           <label>Più vincitori sullo stesso numero
