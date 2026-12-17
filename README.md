@@ -64,11 +64,20 @@ bottone "Rientra".
   schermi e si vede la tabella del giro, con il totale di ognuno. Sui telefoni
   si può tirare scuotendo il telefono. Regole complete in
   [`docs/giochi/dadi.md`](docs/giochi/dadi.md).
+- **Quiz a squadre**: chi crea la partita fa da schermo grande (meglio un PC
+  o una TV) e non gioca. Nella sala d'attesa si sceglie "Ognuno per sé" o "A
+  squadre" (da 2 a 4, formate a caso; l'host può rimescolarle o spostare un
+  giocatore). Domanda e 4 risposte compaiono sullo schermo grande e sul
+  telefono: chi risponde giusto prende da 100 a 50 punti, di più se è veloce;
+  a squadre conta la media dei punti dei giocatori. Si scelgono le categorie
+  (Natale, Cultura generale, Geografia, Storia, Scienza e natura, Cinema e TV,
+  Musica, Sport, Cibo e cucina), il numero di domande e il tempo. Regole
+  complete in [`docs/giochi/quiz.md`](docs/giochi/quiz.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
-In arrivo: Undercover, Quiz a squadre,
+In arrivo: Undercover,
 Chi è più probabile che…, Mimo, Parole vietate,
 Mercante in fiera, Puntini puntini.
 

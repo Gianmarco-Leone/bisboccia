@@ -73,6 +73,8 @@ src/
     client.ts        telefono: scelta della parola, tela e strumenti, risposte
   games/sinco/       Sinco (data.ts carte e cartelle, shared.ts tipi e disegno, host.ts, client.ts)
   games/dadi/        Dadi (dice3d.ts tavolo 3D con fisica, shared.ts tipi e pannello, host.ts, client.ts)
+  games/quiz/        Quiz a squadre (questions.ts categorie e domande, shared.ts tipi e pezzi comuni,
+                     host.ts schermo grande con domande, tempo e punti, client.ts telefono)
 ```
 
 Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
@@ -134,6 +136,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-16 | TURN, aggiornamento: Cloudflare Realtime chiede un metodo di pagamento e oggi non ha un tetto di spesa (solo avvisi email; il blocco automatico esiste solo per Workers e Durable Objects). Metered scartato definitivamente: i suoi termini (punto 2.2) vietano account "for personal, family or household purposes". Si resta su Cloudflare con difese nostre: blocco a 500 GB al mese nella funzione (legge i consumi dalle statistiche Cloudflare), avviso di spesa a 1 $, credenziali da 12 ore, solo richieste dal nostro sito. **Lavoro in pausa**: il codice è stato tolto dal repository e messo da parte; tutto il piano, il codice e la guida Cloudflare/Vercel sono in `docs/task/turn-cloudflare.md` (cartella `docs/task/` non versionata). Per riprendere: "lavora docs/task/turn-cloudflare.md". |
 | 2026-12-16 | Nuove card "In arrivo" nella home: **Mimo**, **Parole vietate** (il gioco delle parole proibite), **Mercante in fiera** e **Puntini puntini** (il gioco delle frasi da completare descritto da Gianmarco). Per i giochi in commercio si usano nomi nostri. Il "Quizzone di Natale" non è un gioco a sé: diventa la categoria "Natale" del Quiz a squadre. Idee e domande aperte in `docs/ROADMAP.md`. |
 | 2026-12-16 | **Indovina la canzone scartato**: l'API iTunes non è usabile (i termini vietano l'uso per intrattenimento) e la musica "da fuori", con l'host che fa il DJ da un'altra app, non piace. Tolta la card; regole discusse e motivi in `docs/ROADMAP.md` → "Giochi scartati". |
+| 2026-12-17 | Quiz a squadre: regole in `docs/giochi/quiz.md`. L'host è lo schermo grande e non gioca; domanda e 4 risposte anche sul telefono. Modalità nella sala d'attesa: "Ognuno per sé" o "A squadre" (2–4 squadre a colori, formate a caso con "Rimescola", l'host sposta un giocatore toccandolo; punteggio di squadra = media dei suoi giocatori). Domande scritte da noi in `src/games/quiz/questions.ts`, nessun servizio esterno: 9 categorie (Natale, Cultura generale, Geografia, Storia, Scienza e natura, Cinema e TV, Musica, Sport, Cibo e cucina), circa 30 domande ciascuna, una domanda non si ripete finché non sono uscite tutte. Impostazioni: categorie (tutte), 10/**15**/20 domande, 15/**20**/30 secondi. Risposta non modificabile; la domanda finisce allo scadere o quando hanno risposto tutti; risposta giusta da 100 a 50 punti in base alla velocità, niente penalità; dopo 8 secondi domanda successiva in automatico, con "Pausa" e "Avanti". |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
@@ -166,8 +169,9 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 
 ### Proposti da Claude (da provare)
 
-- **Quiz a squadre**: domande a risposta multipla sul telefono, punti a chi
-  risponde giusto e più veloce. Avrà una categoria "Natale".
+- **Quiz a squadre** (pronto, da collaudare): domande a risposta multipla sul
+  telefono, ognuno per sé o a squadre, punti a chi risponde giusto e più
+  veloce. Regole in `docs/giochi/quiz.md`.
 - **Chi è più probabile che…**: esce una frase e tutti votano qualcuno del
   gruppo.
 - **Disegna e indovina**: uno disegna sul telefono, il disegno compare sugli

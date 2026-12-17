@@ -56,6 +56,9 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Dadi: prova di Gianmarco con più dispositivi (completata il 2026-12-16)
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
 - [x] Sinco: prova di Gianmarco con più dispositivi (completata il 2026-12-15)
+- [x] **Quiz a squadre**: regole (`docs/giochi/quiz.md`) e prima versione (2026-12-17)
+- [ ] Quiz a squadre: prova di Gianmarco con più dispositivi
+- [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale
 - [x] Link da condividere e numero di giocatori sulle card
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
 - [x] Tombola: tabellone in una pagina, ingresso solo fino al primo numero,
@@ -82,14 +85,6 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   riprova con penalità, punto solo per il titolo, 10 brani.
 
 ## Domande aperte sui giochi
-
-### Quiz a squadre
-
-- **Categoria "Natale"** (deciso il 2026-12-16, era il "Quizzone di Natale"):
-  domande a tema feste (tradizioni, film e canzoni di Natale, cucina,
-  curiosità), da scegliere insieme alle altre categorie.
-- Domande aperte: a squadre o ognuno per sé? Quante domande per partita? Chi
-  scrive le domande (elenco nostro in un file `data.ts`)?
 
 ### Mimo
 

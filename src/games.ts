@@ -66,12 +66,16 @@ export const GAMES: Game[] = [
     id: 'quiz',
     emoji: '❓',
     title: 'Quiz a squadre',
-    description: 'Domande a risposta multipla, anche a tema Natale: vince chi risponde giusto e più in fretta.',
+    description: 'Domande a risposta multipla in 9 categorie, anche a tema Natale: vince chi risponde giusto e più in fretta.',
     minPlayers: 1,
     maxPlayers: MAX_PLAYERS,
     hostPlays: false,
-    ready: false,
+    ready: true,
     color: '#0ca678',
+    modes: [
+      { id: 'singoli', label: '👤 Ognuno per sé', hint: 'Ognuno risponde dal suo telefono e ha il suo punteggio.' },
+      { id: 'squadre', label: '👥 A squadre', hint: 'Da 2 a 4 squadre: il punteggio della squadra è la media dei suoi giocatori.' },
+    ],
   },
   {
     id: 'probabile',

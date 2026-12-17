@@ -1861,3 +1861,212 @@ button.sc-cell {
     font-size: 0.9rem;
   }
 }
+
+/* --- Quiz a squadre ---------------------------------------------------- */
+/* Timer, classifica e podio sono quelli di Disegna e indovina (dr-*). */
+
+.qz-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.qz-question {
+  font-size: 1.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.qz-answers {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.qz-answer {
+  --c: #7048e8;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.9rem;
+  border: 3px solid var(--c);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c) 10%, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: left;
+}
+
+button.qz-answer {
+  cursor: pointer;
+}
+
+button.qz-answer:active {
+  transform: scale(0.98);
+}
+
+.qz-a1 {
+  --c: #1098ad;
+}
+
+.qz-a2 {
+  --c: #f76707;
+}
+
+.qz-a3 {
+  --c: #d6336c;
+}
+
+.qz-letter {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font-weight: 800;
+}
+
+.qz-text small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.qz-answer.mine {
+  background: color-mix(in srgb, var(--c) 30%, var(--surface));
+  font-weight: 700;
+}
+
+.qz-answer.right {
+  --c: var(--ok);
+  background: color-mix(in srgb, var(--ok) 20%, var(--surface));
+  font-weight: 700;
+}
+
+.qz-answer.wrong {
+  opacity: 0.45;
+}
+
+.qz-status {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.qz-who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.chip.qz-done {
+  background: color-mix(in srgb, var(--ok) 20%, var(--surface));
+  color: var(--ok);
+}
+
+.qz-big {
+  font-size: 1.4rem;
+}
+
+.qz-pause {
+  padding: 2rem 0;
+}
+
+.qz-side h2 {
+  margin-top: 0;
+}
+
+.dr-scores li.qz-me {
+  border-width: 2px;
+  border-color: var(--text);
+}
+
+.qz-teams li {
+  font-weight: 700;
+}
+
+.qz-teams small.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Impostazioni */
+.qz-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.qz-cat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.qz-cat input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--primary);
+}
+
+.qz-setup-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.qz-setup-team {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.qz-setup-team h3 {
+  width: 100%;
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.qz-setup-team .chip {
+  cursor: pointer;
+}
+
+.qz-setup-team .chip.offline {
+  opacity: 0.5;
+}
+
+/* Schermo grande su PC e tablet in orizzontale: domanda a sinistra, classifica a destra. */
+@media (min-width: 900px) {
+  .page:has(.qz-layout) {
+    max-width: 1300px;
+  }
+  .qz-layout {
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+  }
+  .qz-main .qz-question {
+    font-size: 2.2rem;
+  }
+  .qz-main .qz-answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .qz-main .qz-answer {
+    min-height: 6rem;
+    font-size: 1.5rem;
+  }
+}

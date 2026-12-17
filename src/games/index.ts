@@ -14,6 +14,8 @@ import { clientDadi } from './dadi/client.ts'
 import { hostDadi } from './dadi/host.ts'
 import { clientSinco } from './sinco/client.ts'
 import { hostSinco } from './sinco/host.ts'
+import { clientQuiz } from './quiz/client.ts'
+import { hostQuiz } from './quiz/host.ts'
 import { clientTombola } from './tombola/client.ts'
 import { hostTombola } from './tombola/host.ts'
 
@@ -84,6 +86,9 @@ export function hostGame(host: Host): void {
     case 'dadi':
       hostDadi(host, hostName ?? 'Host', el)
       break
+    case 'quiz':
+      hostQuiz(host, el)
+      break
   }
 }
 
@@ -119,6 +124,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientSinco(client, el)
     case 'dadi':
       return clientDadi(client, el)
+    case 'quiz':
+      return clientQuiz(client, el)
     default:
       return () => {}
   }
