@@ -62,7 +62,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Basket: prima versione (2026-12-17)
 - [x] Basket: prima prova di Gianmarco (forza ok, troppo difficile) e canestro più facile (2026-12-17)
 - [x] Basket: nuova prova di Gianmarco, la difficoltà va bene (2026-12-17)
-- [ ] Basket in 3D con three.js (dopo che la difficoltà va bene)
+- [x] Basket in 3D con three.js (2026-12-17)
+- [x] Basket 3D: prova di Gianmarco, tutto ok (2026-12-17)
 - [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale
 - [x] Link da condividere e numero di giocatori sulle card
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)

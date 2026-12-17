@@ -73,7 +73,7 @@ bottone "Rientra".
   (Natale, Cultura generale, Geografia, Storia, Scienza e natura, Cinema e TV,
   Musica, Sport, Cibo e cucina), il numero di domande e il tempo. Regole
   complete in [`docs/giochi/quiz.md`](docs/giochi/quiz.md).
-- **Basket**: si tira a canestro trascinando il dito verso l'alto sul
+- **Basket**: canestro in 3D; si tira trascinando il dito verso l'alto sul
   telefono. Nella sala d'attesa si sceglie "Con gli altri" (ognuno tira dal
   proprio telefono, tutti insieme; lo schermo di chi ospita fa da tabellone con
   tempo e classifica) oppure "Da solo" (si gioca su un dispositivo e si tiene

@@ -1,10 +1,12 @@
-// Basket: il campo. Canvas 2D con un po' di prospettiva e una piccola fisica scritta da noi
-// (gravità, rimbalzi su ferro, tabellone e pavimento), niente librerie.
-// Si carica solo aprendo il gioco (import dinamico da shared.ts).
+// Basket: il campo in 3D con three.js (la stessa libreria dei Dadi, nessuna libreria nuova).
+// La fisica del tiro è in physics.ts ed è la stessa di prima: qui c'è solo il disegno,
+// il gesto del dito e le scritte sopra il campo.
+// Si carica solo aprendo il gioco (import dinamico da shared.ts); three.js è condiviso con i Dadi.
 //
-// Coordinate del mondo in metri: x verso destra, y verso l'alto, z in avanti (verso il canestro).
-// Chi tira sta a z = 0; la telecamera è un po' dietro e più in alto.
+// Coordinate del gioco in metri: x verso destra, y verso l'alto, z in avanti (verso il canestro).
+// In three.js la telecamera guarda verso -z, quindi un punto (x, y, z) va disegnato in (x, y, -z).
 
+import * as THREE from 'three'
 import {
   BOARD_BOTTOM,
   BOARD_TOP,
@@ -22,7 +24,6 @@ import {
 } from './physics.ts'
 import type { Spot } from './shared.ts'
 
-// --- Misure (in metri): la fisica è in physics.ts ---------------------------------
 const BALL_R = PARAMS.ballR
 const RIM_R = PARAMS.rimR
 const BOARD_GAP = boardGap(PARAMS)
@@ -31,7 +32,9 @@ const NET_DEPTH = 0.42
 // --- Telecamera ----------------------------------------------------------------
 const CAM_Z = -1.6
 const CAM_H = 1.55
-/** Linea dell'orizzonte, in frazione dell'altezza del canvas. */
+/** Lunghezza focale in altezze del campo (più alta = più zoom). */
+const FOCAL = 0.9
+/** Linea dell'orizzonte, in frazione dell'altezza del campo dall'alto. */
 const HORIZON = 0.56
 
 // --- Tiro (forza e aiuti sono in PARAMS, in physics.ts) ------------------------
@@ -41,7 +44,6 @@ const MIN_SWIPE = 0.6
 const SIDE = 0.17
 /** Velocità del canestro che scorre (stesso angolo al secondo a ogni distanza). */
 const MOVE_SPEED = 0.13
-
 
 export interface Court {
   /** Mette il canestro nella posizione del prossimo tiro (se la palla è in volo, dopo). */
@@ -57,33 +59,195 @@ export interface Court {
   destroy(): void
 }
 
-interface FloatText {
-  text: string
-  color: string
-  born: number
+// --- Texture disegnate al volo (niente immagini da scaricare) ---------------------
+
+function ballTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#e8691c'
+  g.fillRect(0, 0, 512, 256)
+  // Grana della pelle.
+  for (let i = 0; i < 2500; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgb(255 160 90 / 0.25)' : 'rgb(120 40 0 / 0.18)'
+    g.fillRect(Math.random() * 512, Math.random() * 256, 2, 2)
+  }
+  g.strokeStyle = '#2a1205'
+  g.lineWidth = 5
+  g.beginPath()
+  g.moveTo(0, 128)
+  g.lineTo(512, 128)
+  for (const x of [0, 256, 512]) {
+    g.moveTo(x, 0)
+    g.lineTo(x, 256)
+  }
+  g.stroke()
+  // Le due cuciture curve.
+  for (const cx of [128, 384]) {
+    g.beginPath()
+    for (let y = 0; y <= 256; y += 4) {
+      const x = cx + Math.sin((y / 256) * Math.PI) * 70 * (cx === 128 ? 1 : -1)
+      if (y === 0) g.moveTo(x, y)
+      else g.lineTo(x, y)
+    }
+    g.stroke()
+  }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+function boardTexture(): THREE.CanvasTexture {
+  // 200 pixel per metro: tabellone 1,8 × 1,05 m.
+  const c = document.createElement('canvas')
+  c.width = 360
+  c.height = 210
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fff6e6'
+  g.fillRect(0, 0, 360, 210)
+  g.strokeStyle = '#35e0ff'
+  g.lineWidth = 12
+  g.strokeRect(6, 6, 348, 198)
+  // Quadrato di mira: 0,6 × 0,45 m, con il lato basso all'altezza del ferro.
+  const bottom = 210 - (RIM_Y - BOARD_BOTTOM) * 200
+  g.strokeStyle = '#ff4f9a'
+  g.lineWidth = 8
+  g.strokeRect(120, bottom - 90, 120, 90)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
 }
 
 export function createCourt(container: HTMLElement): Court {
-  const canvas = document.createElement('canvas')
-  canvas.className = 'bk-canvas'
-  container.append(canvas)
-  const ctx = canvas.getContext('2d')!
+  container.innerHTML = `
+    <canvas class="bk-canvas"></canvas>
+    <canvas class="bk-trail"></canvas>
+    <div class="bk-pops"></div>
+    <div class="bk-overlay" hidden><strong></strong><span></span></div>
+    <div class="bk-hint" hidden>👆 Trascina il dito verso il canestro</div>
+  `
+  const canvas = container.querySelector<HTMLCanvasElement>('.bk-canvas')!
+  const trailCanvas = container.querySelector<HTMLCanvasElement>('.bk-trail')!
+  const trailCtx = trailCanvas.getContext('2d')!
+  const pops = container.querySelector<HTMLElement>('.bk-pops')!
+  const overlayEl = container.querySelector<HTMLElement>('.bk-overlay')!
+  const hintEl = container.querySelector<HTMLElement>('.bk-hint')!
 
+  // --- Scena ------------------------------------------------------------------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color('#15102e')
+  scene.fog = new THREE.Fog('#15102e', 9, 24)
+
+  const camera = new THREE.PerspectiveCamera()
+  camera.position.set(0, CAM_H, -CAM_Z)
+
+  scene.add(new THREE.HemisphereLight('#c9bfff', '#2a1e63', 1.6))
+  const sun = new THREE.DirectionalLight('#fff6e6', 2.2)
+  sun.position.set(2.5, 9, 2)
+  sun.target.position.set(0, 0, -4)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 7, bottom: -5, near: 1, far: 20 })
+  scene.add(sun, sun.target)
+  // Luce colorata vicino al canestro, da sala giochi.
+  const glow = new THREE.PointLight('#ff4f9a', 2.5, 6)
+  scene.add(glow)
+
+  // Pavimento con le righe al neon.
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshStandardMaterial({ color: '#2b2163', roughness: 0.85 }),
+  )
+  floor.rotation.x = -Math.PI / 2
+  floor.position.z = -10
+  floor.receiveShadow = true
+  const grid = new THREE.GridHelper(60, 60, '#ff4f9a', '#ff4f9a')
+  const gridMat = grid.material as THREE.LineBasicMaterial
+  gridMat.transparent = true
+  gridMat.opacity = 0.35
+  grid.position.set(0, 0.003, -10)
+  scene.add(floor, grid)
+
+  // Palla.
+  const ballTex = ballTexture()
+  const ballMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(BALL_R, 32, 24),
+    new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.7, emissive: '#5a2000', emissiveIntensity: 0.5 }),
+  )
+  ballMesh.castShadow = true
+  scene.add(ballMesh)
+
+  // Canestro: tabellone, palo, ferro e retina in un gruppo che si sposta insieme.
+  const hoop = new THREE.Group()
+  const boardTex = boardTexture()
+  const edge = new THREE.MeshStandardMaterial({ color: '#35e0ff', emissive: '#0a4d5c', roughness: 0.4 })
+  const board = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W, BOARD_TOP - BOARD_BOTTOM, 0.05), [
+    edge,
+    edge,
+    edge,
+    edge,
+    // Tabellone illuminato da dietro, come nelle sale giochi.
+    new THREE.MeshStandardMaterial({ map: boardTex, emissive: '#ffffff', emissiveMap: boardTex, emissiveIntensity: 0.55, roughness: 0.5 }),
+    edge,
+  ])
+  board.position.set(0, (BOARD_TOP + BOARD_BOTTOM) / 2, -(BOARD_GAP + 0.025))
+  board.castShadow = true
+  const metal = new THREE.MeshStandardMaterial({ color: '#4a3f8f', roughness: 0.5, metalness: 0.3 })
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, BOARD_TOP - 0.2, 16), metal)
+  pole.position.set(0, (BOARD_TOP - 0.2) / 2, -(BOARD_GAP + 0.6))
+  pole.castShadow = true
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.6), metal)
+  arm.position.set(0, BOARD_TOP - 0.45, -(BOARD_GAP + 0.36))
+  const rimMat = new THREE.MeshStandardMaterial({ color: '#ff7a1a', emissive: '#5a1f00', roughness: 0.35, metalness: 0.4 })
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(RIM_R, TUBE, 12, 56), rimMat)
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = RIM_Y
+  rim.castShadow = true
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, BOARD_GAP - RIM_R), rimMat)
+  bracket.position.set(0, RIM_Y, -(RIM_R + (BOARD_GAP - RIM_R) / 2))
+  const net = new THREE.Mesh(
+    new THREE.CylinderGeometry(RIM_R, RIM_R * 0.6, NET_DEPTH, 16, 4, true),
+    new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.75 }),
+  )
+  net.position.y = RIM_Y - NET_DEPTH / 2
+  hoop.add(board, pole, arm, rim, bracket, net)
+  scene.add(hoop)
+
+  // --- Misure del campo e prospettiva ----------------------------------------
   let W = 0
   let H = 0
   let F = 0
   const resize = () => {
+    W = container.clientWidth
+    H = container.clientHeight
+    if (!W || !H) return
+    F = H * FOCAL
+    renderer.setSize(W, H, false)
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
-    W = canvas.clientWidth
-    H = canvas.clientHeight
-    F = H * 0.9
-    canvas.width = Math.round(W * dpr)
-    canvas.height = Math.round(H * dpr)
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    trailCanvas.width = Math.round(W * dpr)
+    trailCanvas.height = Math.round(H * dpr)
+    trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    // Telecamera con l'orizzonte un po' sotto la metà (come una foto "decentrata").
+    const near = 0.1
+    const k = near / F
+    camera.near = near
+    camera.far = 60
+    camera.projectionMatrix.makePerspective(-(W / 2) * k, (W / 2) * k, HORIZON * H * k, -(1 - HORIZON) * H * k, near, 60)
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   }
   const ro = new ResizeObserver(resize)
-  ro.observe(canvas)
+  ro.observe(container)
   resize()
+
+  /** Stessa prospettiva della telecamera, per capire dove punta il dito. */
+  const sx = (x: number, z: number) => W / 2 + (F * x) / (z - CAM_Z)
+  const sy = (y: number, z: number) => H * HORIZON - (F * (y - CAM_H)) / (z - CAM_Z)
 
   // --- Stato --------------------------------------------------------------------
   let spot: Spot = { dist: 4.5, angle: 0, phase: 0 }
@@ -101,7 +265,6 @@ export function createCourt(container: HTMLElement): Court {
   let spinSpeed = 0
   let netKick = 0
   let thrown = 0 // tiri fatti su questo campo (per l'aiuto "trascina il dito")
-  const texts: FloatText[] = []
   let big: { text: string; small?: string } | null = null
   let destroyed = false
 
@@ -125,11 +288,6 @@ export function createCourt(container: HTMLElement): Court {
     if (!same) spotSince = performance.now()
   }
 
-  // --- Prospettiva -------------------------------------------------------------
-  const sx = (x: number, z: number) => W / 2 + (F * x) / (z - CAM_Z)
-  const sy = (y: number, z: number) => H * HORIZON - (F * (y - CAM_H)) / (z - CAM_Z)
-  const scale = (z: number) => F / (z - CAM_Z)
-
   // --- Tiro ----------------------------------------------------------------------
   const throwBall = (dirX: number, dirY: number, speed: number) => {
     const now = performance.now()
@@ -151,261 +309,56 @@ export function createCourt(container: HTMLElement): Court {
     thrown++
   }
 
+  const pop = (text: string, kind: string) => {
+    const el = document.createElement('div')
+    el.className = `bk-pop ${kind}`
+    el.textContent = text
+    pops.append(el)
+    setTimeout(() => el.remove(), 1300)
+  }
+
   const decide = (ok: boolean) => {
     if (decided) return
     decided = true
     resetAt = performance.now() + (ok ? 900 : 500)
     if (ok) {
-      texts.push({ text: ball.touched ? 'CANESTRO!' : 'CIUFF!', color: ball.touched ? '#ffd23f' : '#35e0ff', born: performance.now() })
+      pop(ball.touched ? 'CANESTRO!' : 'CIUFF!', ball.touched ? 'canestro' : 'ciuff')
       netKick = 1
     }
     court.onShot(ok)
   }
 
   // --- Disegno -----------------------------------------------------------------
-  const drawFloor = () => {
-    const hy = H * HORIZON
-    const sky = ctx.createLinearGradient(0, 0, 0, hy)
-    sky.addColorStop(0, '#15102e')
-    sky.addColorStop(1, '#2a1e63')
-    ctx.fillStyle = sky
-    ctx.fillRect(0, 0, W, hy)
-    const floor = ctx.createLinearGradient(0, hy, 0, H)
-    floor.addColorStop(0, '#2b2163')
-    floor.addColorStop(1, '#3d2f86')
-    ctx.fillStyle = floor
-    ctx.fillRect(0, hy, W, H - hy)
-    // Righe del parquet al neon.
-    ctx.strokeStyle = 'rgb(255 79 154 / 0.22)'
-    ctx.lineWidth = 1
-    for (let z = 0; z <= 14; z += 1) {
-      const y = sy(0, z)
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(W, y)
-      ctx.stroke()
-    }
-    for (let x = -6; x <= 6; x += 1) {
-      ctx.beginPath()
-      ctx.moveTo(sx(x, -1), sy(0, -1))
-      ctx.lineTo(sx(x, 40), sy(0, 40))
-      ctx.stroke()
-    }
-  }
-
-  const drawShadow = () => {
-    const k = scale(ball.z)
-    const r = BALL_R * k * Math.max(0.4, 1 - ball.y / 8)
-    ctx.fillStyle = 'rgb(5 3 15 / 0.45)'
-    ctx.beginPath()
-    ctx.ellipse(sx(ball.x, ball.z), sy(0, ball.z), r, r * 0.35, 0, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  const drawBoard = (hx: number) => {
-    const hz = hoopZ()
-    const bz = hz + BOARD_GAP
-    const k = scale(bz)
-    // Palo dietro il tabellone.
-    const poleZ = bz + 0.5
-    ctx.fillStyle = '#4a3f8f'
-    const pw = 0.12 * scale(poleZ)
-    ctx.fillRect(sx(hx, poleZ) - pw / 2, sy(BOARD_TOP - 0.3, poleZ), pw, sy(0, poleZ) - sy(BOARD_TOP - 0.3, poleZ))
-    // Tabellone.
-    const x0 = sx(hx - BOARD_W / 2, bz)
-    const x1 = sx(hx + BOARD_W / 2, bz)
-    const y0 = sy(BOARD_TOP, bz)
-    const y1 = sy(BOARD_BOTTOM, bz)
-    ctx.fillStyle = 'rgb(255 246 230 / 0.94)'
-    ctx.strokeStyle = '#35e0ff'
-    ctx.lineWidth = Math.max(1.5, 0.04 * k)
-    ctx.beginPath()
-    ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 0.05 * k)
-    ctx.fill()
-    ctx.stroke()
-    // Quadrato di mira.
-    ctx.strokeStyle = '#ff4f9a'
-    ctx.lineWidth = Math.max(1.5, 0.035 * k)
-    ctx.strokeRect(sx(hx - 0.3, bz), sy(RIM_Y + 0.45, bz), 0.6 * k, 0.45 * k)
-    // Supporto del ferro.
-    ctx.fillStyle = '#c4500f'
-    ctx.fillRect(sx(hx - 0.06, bz), sy(RIM_Y + 0.02, bz), 0.12 * k, 0.1 * k)
-  }
-
-  /** Punti del ferro: metà dietro (front = false) o metà davanti. */
-  const rimPath = (hx: number, front: boolean) => {
-    const hz = hoopZ()
-    ctx.beginPath()
-    const n = 24
-    for (let i = 0; i <= n; i++) {
-      const a = (front ? Math.PI : 0) + (i / n) * Math.PI
-      const x = hx + Math.cos(a) * RIM_R
-      const z = hz + Math.sin(a) * RIM_R
-      const X = sx(x, z)
-      const Y = sy(RIM_Y, z)
-      if (i === 0) ctx.moveTo(X, Y)
-      else ctx.lineTo(X, Y)
-    }
-  }
-
-  const drawRim = (hx: number, front: boolean) => {
-    const k = scale(hoopZ())
-    ctx.strokeStyle = front ? '#ff7a1a' : '#c4500f'
-    ctx.lineWidth = Math.max(2, TUBE * 2 * k)
-    ctx.lineCap = 'round'
-    rimPath(hx, front)
-    ctx.stroke()
-  }
-
-  const drawNet = (hx: number, now: number) => {
-    const hz = hoopZ()
-    const kick = netKick * Math.sin(now / 60) * 0.06
-    const depth = NET_DEPTH + netKick * 0.12
-    const n = 12
-    ctx.strokeStyle = 'rgb(255 255 255 / 0.75)'
-    ctx.lineWidth = Math.max(1, 0.012 * scale(hz))
-    const top: [number, number][] = []
-    const bottom: [number, number][] = []
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2
-      top.push([sx(hx + Math.cos(a) * RIM_R, hz + Math.sin(a) * RIM_R), sy(RIM_Y, hz + Math.sin(a) * RIM_R)])
-      const r = RIM_R * 0.6
-      const bzz = hz + Math.sin(a) * r
-      bottom.push([sx(hx + Math.cos(a) * r + kick, bzz), sy(RIM_Y - depth, bzz)])
-    }
-    ctx.beginPath()
-    for (let i = 0; i < n; i++) {
-      // Rombi della retina: ogni filo va in basso verso il filo accanto.
-      const j = (i + 1) % n
-      ctx.moveTo(top[i][0], top[i][1])
-      ctx.lineTo(bottom[j][0], bottom[j][1])
-      ctx.moveTo(top[j][0], top[j][1])
-      ctx.lineTo(bottom[i][0], bottom[i][1])
-    }
-    ctx.moveTo(bottom[0][0], bottom[0][1])
-    for (let i = 1; i <= n; i++) ctx.lineTo(bottom[i % n][0], bottom[i % n][1])
-    ctx.stroke()
-  }
-
-  const drawBall = () => {
-    const X = sx(ball.x, ball.z)
-    const Y = sy(ball.y, ball.z)
-    const r = BALL_R * scale(ball.z)
-    const g = ctx.createRadialGradient(X - r * 0.35, Y - r * 0.35, r * 0.1, X, Y, r)
-    g.addColorStop(0, '#ffb066')
-    g.addColorStop(1, '#d4570f')
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.arc(X, Y, r, 0, Math.PI * 2)
-    ctx.fill()
-    // Cuciture che girano.
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(X, Y, r, 0, Math.PI * 2)
-    ctx.clip()
-    ctx.translate(X, Y)
-    ctx.rotate(spin)
-    ctx.strokeStyle = 'rgb(40 15 0 / 0.75)'
-    ctx.lineWidth = Math.max(1, r * 0.08)
-    ctx.beginPath()
-    ctx.moveTo(-r, 0)
-    ctx.lineTo(r, 0)
-    ctx.moveTo(0, -r)
-    ctx.lineTo(0, r)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.arc(-r * 1.25, 0, r * 0.95, -0.9, 0.9)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.arc(r * 1.25, 0, r * 0.95, Math.PI - 0.9, Math.PI + 0.9)
-    ctx.stroke()
-    ctx.restore()
-  }
-
   const drawTrail = () => {
+    trailCtx.clearRect(0, 0, W, H)
     if (trail.length < 2) return
-    ctx.strokeStyle = 'rgb(53 224 255 / 0.5)'
-    ctx.lineWidth = 6
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(trail[0].x, trail[0].y)
-    for (const p of trail) ctx.lineTo(p.x, p.y)
-    ctx.stroke()
+    trailCtx.strokeStyle = 'rgb(53 224 255 / 0.55)'
+    trailCtx.lineWidth = 6
+    trailCtx.lineCap = 'round'
+    trailCtx.lineJoin = 'round'
+    trailCtx.beginPath()
+    trailCtx.moveTo(trail[0].x, trail[0].y)
+    for (const p of trail) trailCtx.lineTo(p.x, p.y)
+    trailCtx.stroke()
   }
 
-  const pixelFont = (px: number) => `${Math.round(px)}px 'Press Start 2P', monospace`
-
-  const drawTexts = (now: number) => {
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    for (let i = texts.length - 1; i >= 0; i--) {
-      const t = texts[i]
-      const age = (now - t.born) / 1000
-      if (age > 1.2) {
-        texts.splice(i, 1)
-        continue
-      }
-      ctx.globalAlpha = Math.min(1, 2.4 - age * 2)
-      ctx.font = pixelFont(Math.min(W * 0.085, 34) * (1 + Math.min(age, 0.15)))
-      ctx.fillStyle = t.color
-      ctx.shadowColor = t.color
-      ctx.shadowBlur = 12
-      ctx.fillText(t.text, W / 2, H * 0.62 - age * H * 0.06)
-      ctx.shadowBlur = 0
+  let hintShown = false
+  const updateHint = () => {
+    const show = thrown === 0 && court.enabled && !flying && !big
+    if (show !== hintShown) {
+      hintShown = show
+      hintEl.hidden = !show
     }
-    ctx.globalAlpha = 1
-  }
-
-  const drawOverlay = () => {
-    if (big) {
-      ctx.fillStyle = 'rgb(5 3 15 / 0.55)'
-      ctx.fillRect(0, 0, W, H)
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#ffd23f'
-      ctx.shadowColor = '#ffd23f'
-      ctx.shadowBlur = 16
-      const size = big.text.length <= 3 ? Math.min(W * 0.25, 110) : Math.min(W * 0.07, 30)
-      ctx.font = pixelFont(size)
-      wrap(big.text, W / 2, H * 0.42, W * 0.9, size * 1.4)
-      ctx.shadowBlur = 0
-      if (big.small) {
-        ctx.fillStyle = '#fff6e6'
-        ctx.font = `600 ${Math.round(Math.min(W * 0.05, 20))}px Rubik, system-ui, sans-serif`
-        wrap(big.small, W / 2, H * 0.42 + size * 1.6, W * 0.85, Math.min(W * 0.05, 20) * 1.4)
-      }
-    } else if (thrown === 0 && court.enabled && !flying) {
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#fff6e6'
-      ctx.font = `600 ${Math.round(Math.min(W * 0.048, 19))}px Rubik, system-ui, sans-serif`
-      ctx.fillText('👆 Trascina il dito verso il canestro', W / 2, H * 0.965)
-    }
-  }
-
-  /** Testo su più righe, centrato. */
-  const wrap = (text: string, x: number, y: number, max: number, line: number) => {
-    const words = text.split(' ')
-    const lines: string[] = []
-    let cur = ''
-    for (const w of words) {
-      const next = cur ? `${cur} ${w}` : w
-      if (ctx.measureText(next).width > max && cur) {
-        lines.push(cur)
-        cur = w
-      } else cur = next
-    }
-    lines.push(cur)
-    lines.forEach((l, i) => ctx.fillText(l, x, y + (i - (lines.length - 1) / 2) * line))
   }
 
   // --- Ciclo -------------------------------------------------------------------
   let last = performance.now()
   let acc = 0
+  let trailDirty = false
   const frame = (now: number) => {
     if (destroyed) return
-    if (!canvas.isConnected) return court.destroy()
-    const dt = Math.min(0.05, (now - last) / 1000)
+    if (!container.isConnected) return court.destroy()
+    const dt = Math.min(0.1, (now - last) / 1000) // telefoni lenti: la palla non va al rallentatore
     last = now
 
     if (flying) {
@@ -435,22 +388,20 @@ export function createCourt(container: HTMLElement): Court {
     if (W && H) {
       const hx = hoopX(now)
       const hz = hoopZ()
-      ctx.clearRect(0, 0, W, H)
-      drawFloor()
-      drawShadow()
-      // La palla è dentro la retina o dietro il ferro: va disegnata prima di retina e ferro davanti.
-      const inside = Math.hypot(ball.x - hx, ball.z - hz) < RIM_R + BALL_R && ball.y < RIM_Y + 0.05
-      const behind = ball.z > hz + BOARD_GAP
-      if (behind) drawBall()
-      drawBoard(hx)
-      drawRim(hx, false)
-      if (inside && !behind) drawBall()
-      drawNet(hx, now)
-      drawRim(hx, true)
-      if (!inside && !behind) drawBall()
-      drawTrail()
-      drawTexts(now)
-      drawOverlay()
+      hoop.position.set(hx, 0, -hz)
+      glow.position.set(hx, 0.6, -hz + 0.4)
+      ballMesh.position.set(ball.x, ball.y, -ball.z)
+      ballMesh.rotation.x = spin
+      // La retina si allunga e ondeggia quando la palla passa.
+      net.scale.set(1 - netKick * 0.15, 1 + netKick * 0.35, 1 - netKick * 0.15)
+      net.position.y = RIM_Y - (NET_DEPTH * net.scale.y) / 2
+      net.rotation.y = Math.sin(now / 70) * netKick * 0.3
+      renderer.render(scene, camera)
+      if (dragging || trailDirty) {
+        drawTrail()
+        trailDirty = dragging
+      }
+      updateHint()
     }
     requestAnimationFrame(frame)
   }
@@ -461,17 +412,17 @@ export function createCourt(container: HTMLElement): Court {
   let dragging = false
 
   const pos = (e: PointerEvent) => {
-    const r = canvas.getBoundingClientRect()
+    const r = container.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }
   }
-  canvas.addEventListener('pointerdown', (e) => {
+  container.addEventListener('pointerdown', (e) => {
     if (!court.enabled || flying) return
     dragging = true
     trail = [pos(e)]
-    canvas.setPointerCapture(e.pointerId)
+    container.setPointerCapture(e.pointerId)
     e.preventDefault()
   })
-  canvas.addEventListener('pointermove', (e) => {
+  container.addEventListener('pointermove', (e) => {
     if (!dragging) return
     trail.push(pos(e))
     if (trail.length > 40) trail.shift()
@@ -479,6 +430,7 @@ export function createCourt(container: HTMLElement): Court {
   const release = (e: PointerEvent) => {
     if (!dragging) return
     dragging = false
+    trailDirty = true
     trail.push(pos(e))
     const end = trail[trail.length - 1]
     // Velocità negli ultimi 100 ms del gesto; direzione dell'intero gesto.
@@ -489,14 +441,18 @@ export function createCourt(container: HTMLElement): Court {
     const speed = (from.y - end.y) / H / dt
     const dirX = end.x - trail[0].x
     const dirY = end.y - trail[0].y
-    setTimeout(() => (trail = []), 150)
+    setTimeout(() => {
+      trail = []
+      trailDirty = true
+    }, 150)
     if (!court.enabled || flying || dirY > -H * 0.04 || speed < MIN_SWIPE) return
     throwBall(dirX, dirY, speed)
   }
-  canvas.addEventListener('pointerup', release)
-  canvas.addEventListener('pointercancel', () => {
+  container.addEventListener('pointerup', release)
+  container.addEventListener('pointercancel', () => {
     dragging = false
     trail = []
+    trailDirty = true
   })
 
   const court: Court = {
@@ -514,10 +470,25 @@ export function createCourt(container: HTMLElement): Court {
     },
     overlay(text, small) {
       big = text === null ? null : { text, small }
+      overlayEl.hidden = !big
+      overlayEl.classList.toggle('bk-overlay-num', !!big && big.text.length <= 3)
+      overlayEl.querySelector('strong')!.textContent = big?.text ?? ''
+      overlayEl.querySelector('span')!.textContent = big?.small ?? ''
     },
     destroy() {
+      if (destroyed) return
       destroyed = true
       ro.disconnect()
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []
+        for (const mat of mats) mat.dispose()
+      })
+      ballTex.dispose()
+      boardTex.dispose()
+      renderer.dispose()
+      renderer.forceContextLoss()
     },
   }
 
@@ -527,8 +498,9 @@ export function createCourt(container: HTMLElement): Court {
     get: () => enabled,
     set: (v: boolean) => {
       enabled = v
-      canvas.style.touchAction = v ? 'none' : 'pan-y'
+      container.style.touchAction = v ? 'none' : 'pan-y'
     },
   })
+  court.enabled = false
   return court
 }
