@@ -148,8 +148,12 @@ export const GAMES: Game[] = [
     minPlayers: 3,
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#ae3ec9',
+    modes: [
+      { id: 'singoli', label: '👤 Ognuno per sé', hint: 'Indovinano tutti: 2 punti a chi indovina e 1 a chi mima.' },
+      { id: 'squadre', label: '👥 A squadre', hint: 'Da 2 a 4 squadre: indovina solo la squadra di chi mima.' },
+    ],
   },
   {
     id: 'vietate',

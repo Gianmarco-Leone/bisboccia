@@ -16,6 +16,8 @@ import { clientBattuta } from './battuta/client.ts'
 import { hostBattuta } from './battuta/host.ts'
 import { clientBasket } from './basket/client.ts'
 import { hostBasket } from './basket/host.ts'
+import { clientMimo } from './mimo/client.ts'
+import { hostMimo } from './mimo/host.ts'
 import { clientSinco } from './sinco/client.ts'
 import { hostSinco } from './sinco/host.ts'
 import { clientQuiz } from './quiz/client.ts'
@@ -99,6 +101,9 @@ export function hostGame(host: Host): void {
     case 'battuta':
       hostBattuta(host, hostName ?? 'Host', el)
       break
+    case 'mimo':
+      hostMimo(host, hostName ?? 'Host', el)
+      break
   }
 }
 
@@ -140,6 +145,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientBasket(client, el)
     case 'battuta':
       return clientBattuta(client, el)
+    case 'mimo':
+      return clientMimo(client, el)
     default:
       return () => {}
   }

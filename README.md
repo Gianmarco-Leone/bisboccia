@@ -88,6 +88,15 @@ bottone "Rientra".
   Vince chi finisce per primo le carte. Chi crea la partita sceglie se giocare
   o se usare il suo schermo come tabellone. Regole complete in
   [`docs/giochi/battuta.md`](docs/giochi/battuta.md).
+- **Mimo** (da 3 a 12): a turno uno vede una parola o un titolo sul telefono
+  (film e cartoni, mestieri, animali, azioni e sport, oggetti, Natale) e la
+  mima senza parlare; gli altri vedono solo la categoria e quante parole sono,
+  e indovinano a voce. Chi mima preme "Via!" per far partire il tempo (60, 90
+  o 120 secondi), può cambiare parola una volta e, quando qualcuno indovina,
+  preme "Indovinato!" e tocca il suo nome: 2 punti a chi indovina e 1 a chi
+  mima. Si gioca ognuno per sé o a squadre; chi crea la partita sceglie se
+  giocare o fare da tabellone. Regole complete in
+  [`docs/giochi/mimo.md`](docs/giochi/mimo.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.

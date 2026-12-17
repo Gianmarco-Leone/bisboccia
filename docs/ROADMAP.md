@@ -67,6 +67,10 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] **Battuta finale** (era Puntini puntini): regole concordate (`docs/giochi/battuta.md`, 2026-12-17)
 - [x] Battuta finale: prima versione (2026-12-17)
 - [ ] Battuta finale: prova di Gianmarco con più dispositivi
+- [x] **Mimo**: regole concordate (`docs/giochi/mimo.md`, 2026-12-17)
+- [x] Mimo: prima versione (2026-12-17)
+- [ ] Mimo: prova di Gianmarco con più dispositivi
+- [ ] Mimo: rileggere le parole (`src/games/mimo/words.ts`)
 - [ ] Battuta finale: rileggere frasi e risposte (`src/games/battuta/cards.ts`)
 - [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale
 - [x] Link da condividere e numero di giocatori sulle card
@@ -95,15 +99,6 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   riprova con penalità, punto solo per il titolo, 10 brani.
 
 ## Domande aperte sui giochi
-
-### Mimo
-
-- **Idea**: a turno un giocatore riceve sul telefono una parola o un titolo
-  (film, mestiere, animale, oggetto…) e la mima senza parlare; gli altri
-  indovinano a voce. Timer sullo schermo grande.
-- Domande aperte: a squadre o ognuno per sé? Chi decide che la risposta è
-  giusta (chi mima preme "Indovinato!" e sceglie chi ha indovinato)? Punti a
-  chi indovina e a chi mima? Categorie e difficoltà da scegliere?
 
 ### Parole vietate
 
