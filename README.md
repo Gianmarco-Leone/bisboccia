@@ -81,13 +81,20 @@ bottone "Rientra".
   muove); partita a tempo (60 secondi) o a tiri (10 o 15). A ogni tiro
   cambiano distanza e angolo del canestro, uguali per tutti. Regole complete
   in [`docs/giochi/basket.md`](docs/giochi/basket.md).
+- **Battuta finale** (da 3 a 10): ognuno ha 5 carte (oppure 3 o 7) con
+  pezzi di frase. A turno un giudice pesca una frase con i puntini, gli altri
+  scelgono dal telefono la carta che la completa meglio e il giudice sceglie
+  la più divertente: chi l'ha giocata scarta la carta e fa il giudice dopo.
+  Vince chi finisce per primo le carte. Chi crea la partita sceglie se giocare
+  o se usare il suo schermo come tabellone. Regole complete in
+  [`docs/giochi/battuta.md`](docs/giochi/battuta.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
 In arrivo: Undercover,
 Chi è più probabile che…, Mimo, Parole vietate,
-Mercante in fiera, Puntini puntini.
+Mercante in fiera.
 
 ## Sviluppo in locale (Docker)
 

@@ -174,14 +174,14 @@ export const GAMES: Game[] = [
     color: '#9c6644',
   },
   {
-    id: 'puntini',
+    id: 'battuta',
     emoji: '🤭',
-    title: 'Puntini puntini',
+    title: 'Battuta finale',
     description: 'Completa la frase con la carta più assurda che hai in mano: chi fa più ridere scarta.',
     minPlayers: 3,
-    maxPlayers: MAX_PLAYERS,
+    maxPlayers: 10,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#74b816',
   },
 ]

@@ -12,6 +12,8 @@ import { clientDisegna } from './disegna/client.ts'
 import { hostDisegna } from './disegna/host.ts'
 import { clientDadi } from './dadi/client.ts'
 import { hostDadi } from './dadi/host.ts'
+import { clientBattuta } from './battuta/client.ts'
+import { hostBattuta } from './battuta/host.ts'
 import { clientBasket } from './basket/client.ts'
 import { hostBasket } from './basket/host.ts'
 import { clientSinco } from './sinco/client.ts'
@@ -94,6 +96,9 @@ export function hostGame(host: Host): void {
     case 'basket':
       hostBasket(host, el)
       break
+    case 'battuta':
+      hostBattuta(host, hostName ?? 'Host', el)
+      break
   }
 }
 
@@ -133,6 +138,8 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientQuiz(client, el)
     case 'basket':
       return clientBasket(client, el)
+    case 'battuta':
+      return clientBattuta(client, el)
     default:
       return () => {}
   }

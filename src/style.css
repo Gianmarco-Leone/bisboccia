@@ -2441,3 +2441,175 @@ button.qz-answer:active {
   font-size: 1.5rem;
   color: var(--primary);
 }
+
+/* --- Battuta finale ---------------------------------------------------- */
+
+.bf-round {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Carta della frase: scura con il bordo luminoso. */
+.bf-phrase {
+  background: var(--surface);
+  border: 2px solid #a9e34b;
+  box-shadow: 0 0 18px rgb(169 227 75 / 0.25);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+
+.bf-phrase-big {
+  font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+  padding: 2rem 1.5rem;
+}
+
+.bf-blank {
+  display: inline-block;
+  min-width: 4em;
+  border-bottom: 3px solid var(--muted);
+  color: var(--muted);
+}
+
+.bf-blank.filled {
+  min-width: 0;
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.bf-big {
+  font-size: 1.15rem;
+}
+
+.bf-tag {
+  color: var(--muted) !important;
+  font-size: 0.8rem;
+}
+
+.bf-waiting {
+  margin-bottom: 1rem;
+}
+
+/* Carte in mano: bianche come carte vere, testo scuro. */
+.bf-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.bf-card {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: left;
+  min-height: 5.5rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--text);
+  color: var(--on-primary);
+  border: 3px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #b9ad98;
+  cursor: pointer;
+}
+
+.bf-card:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.bf-card.sel {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary), 0 4px 0 #b9ad98;
+  transform: translateY(-3px);
+}
+
+.bf-card.played {
+  opacity: 1;
+  border-color: var(--ok);
+}
+
+/* Risposte del turno, già dentro la frase; compaiono una alla volta. */
+.bf-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.bf-answer {
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bf-anim .bf-answer {
+  animation: bf-in 0.4s ease-out both;
+  animation-delay: calc(var(--i) * 0.5s);
+}
+
+button.bf-answer {
+  cursor: pointer;
+}
+
+.bf-answer.sel {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.bf-answer.win {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, var(--surface));
+}
+
+.bf-answer small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.bf-answer.win small {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+@keyframes bf-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.bf-host-actions {
+  margin: 0.5rem 0 1rem;
+}
+
+/* Tabellone (host che non gioca): frase e risposte grandi, carte rimaste a lato. */
+.bf-board {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.bf-board .bf-answer {
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+}
+
+@media (min-width: 900px) {
+  .bf-board {
+    grid-template-columns: 1fr 280px;
+    align-items: start;
+  }
+}

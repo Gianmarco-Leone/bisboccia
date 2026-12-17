@@ -64,6 +64,10 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Basket: nuova prova di Gianmarco, la difficoltà va bene (2026-12-17)
 - [x] Basket in 3D con three.js (2026-12-17)
 - [x] Basket 3D: prova di Gianmarco, tutto ok (2026-12-17)
+- [x] **Battuta finale** (era Puntini puntini): regole concordate (`docs/giochi/battuta.md`, 2026-12-17)
+- [x] Battuta finale: prima versione (2026-12-17)
+- [ ] Battuta finale: prova di Gianmarco con più dispositivi
+- [ ] Battuta finale: rileggere frasi e risposte (`src/games/battuta/cards.ts`)
 - [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale
 - [x] Link da condividere e numero di giocatori sulle card
 - [x] La partita sopravvive al refresh e all'"indietro" (host e giocatori)
@@ -126,24 +130,6 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - Domande aperte: illustrazioni delle carte (emoji? disegni nostri?), quante
   carte e quante vincenti, come si fa l'asta (rilanci dal telefono o a voce
   con l'host che assegna), come si fanno gli scambi.
-
-### Puntini puntini
-
-- **Regole descritte da Gianmarco** (nome nostro, per non usare quello di
-  giochi in commercio): ognuno pesca un certo numero di carte con parole o
-  frasi. A turno un giocatore pesca dal mazzo una carta con una frase e dei
-  puntini di sospensione; gli altri scelgono tra le proprie carte quella da
-  mettere al posto dei puntini. Chi ha pescato sceglie la risposta che lo ha
-  fatto ridere di più: chi l'ha giocata scarta quella carta e diventa il
-  prossimo a pescare. **Vince chi resta per primo senza carte.**
-- **Idea per l'app**: la frase compare sullo schermo grande e sui telefoni;
-  ognuno sceglie la carta dal telefono; le risposte si mostrano anonime e in
-  ordine casuale, così chi giudica non sa di chi sono.
-- Domande aperte: quante carte a testa all'inizio? Una frase con due spazi
-  vuole due carte o una carta con una coppia di parole? Le carte non scelte
-  tornano in mano a tutti (solo il vincitore scarta)? Contenuti: per famiglie,
-  per adulti o entrambi (scelta dell'host)? Elenco di frasi e risposte da
-  scrivere in italiano.
 
 ### Undercover
 
