@@ -115,6 +115,21 @@ export const GAMES: Game[] = [
     ],
   },
   {
+    id: 'basket',
+    emoji: '🏀',
+    title: 'Basket',
+    description: 'Tira a canestro con il dito dal tuo telefono: vince chi segna di più, a tempo o con 10 o 15 tiri.',
+    minPlayers: 1,
+    maxPlayers: MAX_PLAYERS,
+    hostPlays: false,
+    ready: true,
+    color: '#ff7a1a',
+    modes: [
+      { id: 'gruppo', label: '👥 Con gli altri', hint: 'Ognuno tira dal suo telefono, questo schermo fa da tabellone con tempo e classifica.' },
+      { id: 'solo', label: '🏀 Da solo', hint: 'Giochi tu su questo dispositivo, senza codice né giocatori.', solo: true },
+    ],
+  },
+  {
     id: 'sinco',
     emoji: '🃏',
     title: 'Sinco',

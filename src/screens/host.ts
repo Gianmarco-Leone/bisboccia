@@ -201,9 +201,14 @@ async function showLobby(host: Host): Promise<void> {
   const startBtn = app.querySelector<HTMLButtonElement>('#start')!
   const minEl = app.querySelector<HTMLElement>('#min')!
 
+  // Modalità (solo alcuni giochi): "da soli" nasconde inviti e giocatori.
+  const mode = () => app.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value
+  const isSolo = () => !!game.modes?.find((m) => m.id === mode())?.solo
+
   host.onPlayers = (players) => {
     playersEl.innerHTML = playersHtml(players)
-    const enough = players.length >= game.minPlayers
+    // Da soli non servono altri giocatori.
+    const enough = isSolo() || players.length >= game.minPlayers
     startBtn.disabled = !enough
     minEl.textContent = enough ? '' : `Servono almeno ${game.minPlayers} giocatori.`
   }
@@ -216,11 +221,9 @@ async function showLobby(host: Host): Promise<void> {
     goHome()
   })
 
-  // Modalità (solo alcuni giochi): "da soli" nasconde inviti e giocatori.
-  const mode = () => app.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value
   const showMode = () => {
-    const solo = !!game.modes?.find((m) => m.id === mode())?.solo
-    app.querySelector<HTMLElement>('#invite')!.hidden = solo
+    app.querySelector<HTMLElement>('#invite')!.hidden = isSolo()
+    host.onPlayers(host.playerList)
   }
   app.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', showMode))
   showMode()
