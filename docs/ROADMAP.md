@@ -106,10 +106,9 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   microfono con scrittura di riserva e tolleranza agli errori, chi sbaglia
   riprova con penalità, punto solo per il titolo, 10 brani.
 
-## Domande aperte sui giochi
+### Mercante in fiera (2026-12-21)
 
-### Mercante in fiera
-
+- Tolto dalla lista su richiesta di Gianmarco. Note che avevamo preso:
 - **Regole classiche**: due mazzi uguali di carte illustrate. Il banditore
   mette all'asta le carte del primo mazzo e ognuno compra quelle che vuole.
   Dal secondo mazzo si mettono da parte, coperte, alcune carte vincenti (di
@@ -123,6 +122,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - Domande aperte: illustrazioni delle carte (emoji? disegni nostri?), quante
   carte e quante vincenti, come si fa l'asta (rilanci dal telefono o a voce
   con l'host che assegna), come si fanno gli scambi.
+
+## Domande aperte sui giochi
 
 ### Undercover
 

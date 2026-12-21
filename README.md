@@ -115,8 +115,7 @@ bottone "Rientra".
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
-In arrivo: Undercover,
-Mercante in fiera.
+In arrivo: Undercover.
 
 ## Sviluppo in locale (Docker)
 

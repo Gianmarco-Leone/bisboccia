@@ -167,17 +167,6 @@ export const GAMES: Game[] = [
     color: '#e8590c',
   },
   {
-    id: 'mercante',
-    emoji: '🧺',
-    title: 'Mercante in fiera',
-    description: 'Compra, vendi e scambia le carte all’asta: vince chi tiene le carte fortunate fino alla fine.',
-    minPlayers: 2,
-    maxPlayers: MAX_PLAYERS,
-    hostPlays: true,
-    ready: false,
-    color: '#9c6644',
-  },
-  {
     id: 'battuta',
     emoji: '🤭',
     title: 'Battuta finale',
