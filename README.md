@@ -98,12 +98,24 @@ bottone "Rientra".
   mima. Si gioca ognuno per sé o a squadre; chi crea la partita sceglie se
   giocare o fare da tabellone. Regole complete in
   [`docs/giochi/mimo.md`](docs/giochi/mimo.md).
+- **Parole vietate** (da 4 a 12, a squadre): a turno uno spiega alla sua
+  squadra la parola che vede sul telefono senza dire le 5 parole vietate
+  scritte sotto. Le squadre avversarie vedono la stessa carta e premono
+  "📢 Vietata!" se ne sentono una (−1). Un punto per ogni parola indovinata,
+  fino a 3 "Passo" per turno, 60 secondi (oppure 45 o 90). Chi crea la partita
+  sceglie se giocare o fare da tabellone. Regole complete in
+  [`docs/giochi/vietate.md`](docs/giochi/vietate.md).
+- **Chi è più probabile che…**: esce una frase (es. "…si addormenti durante il
+  film di Natale?") e ognuno vota dal telefono chi del gruppo è più probabile,
+  anche sé stesso. Un punto a chi vota il più votato; alla fine classifica e
+  "titoli della serata". Voto segreto o palese, 10, 15 o 20 frasi; chi crea la
+  partita sceglie se giocare o fare da tabellone. Regole complete in
+  [`docs/giochi/probabile.md`](docs/giochi/probabile.md).
 - **Prova connessione** (link in fondo alla home): ognuno preme un'emoji e
   tutti gli schermi la vedono. Serve a controllare che i dispositivi siano
   collegati.
 
 In arrivo: Undercover,
-Chi è più probabile che…, Mimo, Parole vietate,
 Mercante in fiera.
 
 ## Sviluppo in locale (Docker)

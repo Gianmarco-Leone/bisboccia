@@ -80,10 +80,14 @@ src/
                      anche dall'host che gioca; host.ts mazzi, mani, turni e tabellone; client.ts telefono)
   games/mimo/        Mimo (words.ts categorie e parole; shared.ts tipi e schermata del giocatore, usata anche
                      dall'host che gioca; host.ts turni, tempo e punti, tabellone; client.ts telefono)
+  games/vietate/     Parole vietate (cards.ts carte con le 5 parole vietate; shared.ts tipi, cicalino e schermata
+                     del giocatore, usata anche dall'host che gioca; host.ts squadre, turni, tempo e punti, tabellone; client.ts telefono)
   games/basket/      Basket (physics.ts fisica del tiro e misure; court.ts campo 3D con three.js, caricato solo aprendo il gioco;
                      play.ts conteggio dei tiri; shared.ts tipi, posizioni e classifica;
                      player.ts schermata di chi tira, usata dal telefono e dall'host che gioca;
                      host.ts tabellone, host che gioca o "Da solo"; client.ts telefono)
+  games/probabile/  Chi è più probabile che… (phrases.ts frasi; shared.ts tipi e schermata del giocatore, usata anche
+                     dall'host che gioca; host.ts frasi, voti e punti, tabellone; client.ts telefono)
 ```
 
 `public/fonts/` contiene i due caratteri (Press Start 2P e Rubik, licenza SIL OFL) con le loro licenze.
@@ -161,6 +165,8 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-17 | Mimo, prima versione: card pronta (🎭), modalità "Ognuno per sé" e "A squadre" (almeno 2 giocatori per squadra). Ordine di chi mima fissato a inizio giro, a squadre alternando le squadre; chi entra dopo mima dal giro dopo. Dopo il turno la parola si vede 6 secondi, poi si va avanti da soli. Chi mima tiene lo schermo acceso (Wake Lock del browser, nessuna libreria). Se chi deve mimare è scollegato prima del "Via!" il turno salta dopo 20 secondi; mentre mima il tempo continua; l'host ha "Salta il turno". La parola cambiata non riesce nella stessa partita. 303 parole in `src/games/mimo/words.ts`, da far rileggere a Gianmarco. |
 | 2026-12-21 | Tombola, bug corretto: se il tabellone fa a pari merito la vincita appena dichiarata da un giocatore (es. ambo), il suo bottone dice "Dichiara ambo (pari merito) sul tabellone" e non più "Dichiara terna". Il testo segue la stessa regola del controllo: propone il pari merito solo se le cartelle del tabellone hanno davvero quella vincita, altrimenti la vincita in palio. |
 | 2026-12-21 | Basket "Con gli altri": **anche l'host può giocare** (richiesta di Gianmarco). Come in Mimo e Battuta finale: l'host scrive il nome quando crea la partita (anche se poi sceglie "Da solo") e nelle impostazioni c'è "Gioco anch'io da questo schermo", **spuntata di partenza**. Se gioca, sul suo schermo c'è il campo come sui telefoni (allenamento prima di "Inizia", stesso 3-2-1 e stessa sequenza di posizioni) e sotto il campo classifica in diretta e "Termina partita", poi podio con "Rigioca" e "Cambia impostazioni". Se toglie la spunta lo schermo fa solo da tabellone come prima. Si può iniziare anche senza altri giocatori. La schermata di chi tira è in `src/games/basket/player.ts`, condivisa con il telefono. |
+| 2026-12-21 | **Parole vietate**: regole in `docs/giochi/vietate.md`. Sempre a squadre (2–4, a caso con "Rimescola", l'host sposta i giocatori), da 4 a 12 giocatori, almeno 2 per squadra. L'host sceglie se giocare; se non gioca il tabellone non mostra mai la carta. Chi spiega vede parola e 5 vietate, "Via!", 45/**60**/90 s, "Indovinata!" (+1) e "Passo" (massimo 3 per turno, senza penalità). Le squadre avversarie vedono la carta e hanno "📢 Vietata!": −1 e carta dopo, subito al tocco; il cicalino è un suono generato dal browser (Web Audio, nessun file) con vibrazione. Allo scadere la carta in corso non conta; riepilogo del turno per 8 secondi. Giri 1/**2**/3 alternando le squadre. 321 carte nostre per famiglie in `src/games/vietate/cards.ts`, un solo mazzo. |
+| 2026-12-21 | **Chi è più probabile che…**: regole in `docs/giochi/probabile.md`. L'host sceglie se giocare o fare da tabellone; da 3 a 12 giocatori. Esce una frase, ognuno vota dal telefono un giocatore (anche sé stesso), niente timer ma chi ospita può mostrare i risultati senza aspettare. **1 punto a chi vota il più votato** (anche a pari merito). Voto segreto di partenza (solo i conteggi), opzione "Voto palese". Partite da 10, 15 o 20 frasi; alla fine classifica e "titoli della serata" (per ognuno la frase in cui ha preso più voti). Circa 150 frasi nostre, solo per famiglie, in `src/games/probabile/phrases.ts`. |
 | 2026-12-14 | Niente server TURN per ora. Il TURN gratuito di PeerJS è stato chiuso a fine 2023, quindi chi è in 4G/5G (CGNAT) spesso non riesce a entrare: si gioca sulla stessa Wi-Fi o su reti che permettono il collegamento diretto. Non è tra le cose da fare: è segnalato in `docs/ROADMAP.md` → "Limiti noti". |
 | 2026-12-14 | TURN rimandato di nuovo: resta tra i "Limiti noti" della roadmap, con la raccomandazione (Metered Free) e il motivo per cui Cloudflare è scartato. Il codice legge già un TURN opzionale dalle variabili d'ambiente `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`: senza variabili si usa solo lo STUN di Google. |
 | 2026-12-14 | Gioco temporaneo "Prova connessione" per verificare il collegamento tra dispositivi; si toglie quando arriva il primo gioco vero. |
@@ -188,7 +194,9 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
   Regole in `docs/giochi/mimo.md`. **Prima versione pronta, da collaudare**:
   provata solo in simulazione, manca la prova di Gianmarco con più telefoni.
 - **Parole vietate**: far indovinare una parola alla propria squadra senza
-  dire le parole vietate.
+  dire le parole vietate. Regole in `docs/giochi/vietate.md`. **Prima
+  versione pronta, da collaudare**: manca la prova di Gianmarco con più
+  telefoni.
 - **Mercante in fiera**: asta delle carte, poi si girano le carte e vince chi
   tiene quelle uguali alle carte vincenti.
 - **Battuta finale** (era "Puntini puntini"): si completa una frase con una
@@ -203,7 +211,8 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
   telefono, ognuno per sé o a squadre, punti a chi risponde giusto e più
   veloce. Regole in `docs/giochi/quiz.md`.
 - **Chi è più probabile che…**: esce una frase e tutti votano qualcuno del
-  gruppo.
+  gruppo. Regole in `docs/giochi/probabile.md`. **Prima versione pronta, da
+  collaudare**: manca la prova di Gianmarco con più telefoni.
 - **Disegna e indovina**: uno disegna sul telefono, il disegno compare sugli
   altri schermi, chi indovina prende punti.
 

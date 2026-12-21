@@ -72,7 +72,13 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] **Mimo**: regole concordate (`docs/giochi/mimo.md`, 2026-12-17)
 - [x] Mimo: prima versione (2026-12-17)
 - [ ] Mimo: prova di Gianmarco con più dispositivi
+- [x] **Parole vietate**: regole concordate (`docs/giochi/vietate.md`) e prima versione (2026-12-21)
+- [ ] Parole vietate: prova di Gianmarco con più dispositivi
+- [ ] Parole vietate: rileggere le carte (`src/games/vietate/cards.ts`)
 - [ ] Mimo: rileggere le parole (`src/games/mimo/words.ts`)
+- [x] **Chi è più probabile che…**: regole concordate (`docs/giochi/probabile.md`) e prima versione (2026-12-21)
+- [ ] Chi è più probabile che…: prova di Gianmarco con più dispositivi
+- [ ] Chi è più probabile che…: rileggere le frasi (`src/games/probabile/phrases.ts`)
 - [ ] Battuta finale: rileggere frasi e risposte (`src/games/battuta/cards.ts`)
 - [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale
 - [x] Link da condividere e numero di giocatori sulle card
@@ -101,16 +107,6 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
   riprova con penalità, punto solo per il titolo, 10 brani.
 
 ## Domande aperte sui giochi
-
-### Parole vietate
-
-- **Idea** (sul modello del gioco delle parole proibite, con nome nostro): due
-  squadre. Chi spiega vede sul telefono una parola da far indovinare e 4–5
-  parole vietate che non può dire. La squadra avversaria vede la carta e preme
-  il cicalino se sente una parola vietata. Un minuto a turno, un punto per ogni
-  parola indovinata, si può passare.
-- Domande aperte: squadre fatte a caso o scelte dall'host? Quanti "passo" per
-  turno? Penalità per il cicalino? Elenco delle carte da preparare in italiano.
 
 ### Mercante in fiera
 

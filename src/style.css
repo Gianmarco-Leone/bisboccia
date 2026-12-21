@@ -2724,3 +2724,235 @@ button.bf-answer {
 .mm-board .mm-big {
   font-size: clamp(1.15rem, 2.2vw, 1.7rem);
 }
+
+/* --- Chi è più probabile che… ------------------------------------------ */
+
+/* Carta della frase: bordo arancio del gioco, domanda piccola sopra. */
+.pb-phrase {
+  border-color: #ff922b;
+  box-shadow: 0 0 18px rgb(255 146 43 / 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pb-phrase small {
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 500;
+}
+
+/* Nomi da votare: bottoni grandi, facili da toccare. */
+.pb-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.pb-name {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.1rem;
+  min-height: 3.5rem;
+  padding: 0.6rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.pb-name small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.pb-name.sel {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.pb-top {
+  font-size: clamp(1.2rem, 2.4vw, 2rem);
+}
+
+/* Risultati: una barra per ognuno, che cresce quando compaiono. */
+.pb-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.pb-bar {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+}
+
+.pb-bar.top {
+  border-color: #ff922b;
+}
+
+.pb-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.pb-bar-track {
+  height: 10px;
+  margin-top: 0.4rem;
+  background: var(--input-bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pb-bar-fill {
+  height: 100%;
+  width: var(--w);
+  background: var(--muted);
+  border-radius: 999px;
+}
+
+.pb-bar.top .pb-bar-fill {
+  background: #ff922b;
+}
+
+.pb-anim .pb-bar-fill {
+  animation: pb-grow 0.8s ease-out both;
+  animation-delay: calc(var(--i) * 0.15s);
+}
+
+@keyframes pb-grow {
+  from {
+    width: 0;
+  }
+}
+
+.pb-by {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+
+/* Titoli della serata. */
+.pb-titles {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pb-titles li {
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.pb-titles small {
+  color: var(--muted);
+}
+
+/* --- Parole vietate ---------------------------------------------------- */
+
+/* La carta: parola da far indovinare in alto, parole vietate sotto. */
+.pv-card {
+  margin: 0.8rem 0;
+  border: 2px solid #ff8a3d;
+  border-radius: var(--radius);
+  box-shadow: 0 0 16px rgb(255 138 61 / 0.35);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.pv-card .pv-word {
+  padding: 0.9rem 1rem;
+  border-bottom: 2px dashed #ff8a3d;
+}
+
+.pv-word {
+  font-size: clamp(1.7rem, 7vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+.pv-banned {
+  margin: 0;
+  padding: 0.6rem 1rem 0.8rem;
+  list-style: none;
+  text-align: center;
+}
+
+.pv-banned li {
+  padding: 0.2rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.pv-banned li::before {
+  content: '🚫 ';
+  font-size: 0.9em;
+}
+
+.pv-turn {
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+/* Cicalino delle squadre avversarie: rosso, grande. */
+.pv-buzz {
+  font-size: 1.4rem;
+  padding-block: 1.1rem;
+  background: #e03131;
+  color: #fff;
+  box-shadow: 0 5px 0 #8f1d1d;
+}
+
+.pv-buzz:active:not(:disabled) {
+  box-shadow: 0 0 0 #8f1d1d;
+}
+
+/* Com'è finita l'ultima carta e riepilogo del turno. */
+.pv-last {
+  margin-top: 0.8rem;
+}
+
+.pv-log {
+  display: inline-block;
+  margin: 0.6rem auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.pv-log li {
+  padding: 0.2rem 0;
+}
+
+.pv-o-ok {
+  color: var(--ok);
+}
+
+.pv-o-buzz {
+  color: var(--danger);
+}
+
+.pv-o-pass,
+.pv-o-time {
+  color: var(--muted);
+}
+
+.pv-board .pv-turn {
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+}

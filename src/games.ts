@@ -85,7 +85,7 @@ export const GAMES: Game[] = [
     minPlayers: 3,
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#f76707',
   },
   {
@@ -163,7 +163,7 @@ export const GAMES: Game[] = [
     minPlayers: 4,
     maxPlayers: MAX_PLAYERS,
     hostPlays: true,
-    ready: false,
+    ready: true,
     color: '#e8590c',
   },
   {

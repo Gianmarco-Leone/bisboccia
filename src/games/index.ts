@@ -18,6 +18,10 @@ import { clientBasket } from './basket/client.ts'
 import { hostBasket } from './basket/host.ts'
 import { clientMimo } from './mimo/client.ts'
 import { hostMimo } from './mimo/host.ts'
+import { clientVietate } from './vietate/client.ts'
+import { hostVietate } from './vietate/host.ts'
+import { clientProbabile } from './probabile/client.ts'
+import { hostProbabile } from './probabile/host.ts'
 import { clientSinco } from './sinco/client.ts'
 import { hostSinco } from './sinco/host.ts'
 import { clientQuiz } from './quiz/client.ts'
@@ -104,6 +108,12 @@ export function hostGame(host: Host): void {
     case 'mimo':
       hostMimo(host, hostName ?? 'Host', el)
       break
+    case 'vietate':
+      hostVietate(host, hostName ?? 'Host', el)
+      break
+    case 'probabile':
+      hostProbabile(host, hostName ?? 'Host', el)
+      break
   }
 }
 
@@ -147,6 +157,10 @@ export function clientGame(game: Game, client: Client, name: string): (data: unk
       return clientBattuta(client, el)
     case 'mimo':
       return clientMimo(client, el)
+    case 'vietate':
+      return clientVietate(client, el)
+    case 'probabile':
+      return clientProbabile(client, el)
     default:
       return () => {}
   }
