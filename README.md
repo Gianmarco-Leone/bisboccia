@@ -75,7 +75,8 @@ bottone "Rientra".
   complete in [`docs/giochi/quiz.md`](docs/giochi/quiz.md).
 - **Basket**: canestro in 3D; si tira trascinando il dito verso l'alto sul
   telefono. Nella sala d'attesa si sceglie "Con gli altri" (ognuno tira dal
-  proprio telefono, tutti insieme; lo schermo di chi ospita fa da tabellone con
+  proprio telefono, tutti insieme; chi ospita gioca anche lui dal suo schermo,
+  oppure toglie la spunta "Gioco anch'io" e il suo schermo fa da tabellone con
   tempo e classifica) oppure "Da solo" (si gioca su un dispositivo e si tiene
   il record). Difficoltà Facile (canestro fermo) o Difficile (il canestro si
   muove); partita a tempo (60 secondi) o a tiri (10 o 15). A ogni tiro

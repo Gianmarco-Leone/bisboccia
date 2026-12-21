@@ -6,7 +6,9 @@ Tiro a canestro con il dito, sul proprio telefono. Ogni canestro vale 1 punto.
 ## Modalità (si sceglie nella sala d'attesa)
 
 - **Da solo**: si gioca solo sul dispositivo di chi apre il gioco, senza codice né giocatori. Alla fine si vede il punteggio.
-- **Con gli altri**: da 1 a 12 giocatori, ognuno tira dal proprio telefono, tutti insieme. Lo schermo di chi ospita fa solo da **tabellone** (chi ospita non tira): classifica in diretta, tempo o tiri che mancano, "Canestro!" quando qualcuno segna, podio con la festa alla fine.
+- **Con gli altri**: da 1 a 12 giocatori, ognuno tira dal proprio telefono, tutti insieme. Chi ospita sceglie nelle impostazioni se giocare anche lui ("Gioco anch'io da questo schermo", spuntata di partenza; aggiunto il 2026-12-21):
+  - *se gioca*: sul suo schermo c'è il campo come sui telefoni, con sotto la classifica in diretta e "Termina partita"; conta come gli altri giocatori, e può iniziare anche da solo;
+  - *se non gioca*: il suo schermo fa solo da **tabellone**: classifica in diretta, tempo o tiri che mancano, "Canestro!" quando qualcuno segna, podio con la festa alla fine.
   - Si parte tutti insieme con un 3-2-1.
   - A fine partita anche ogni telefono mostra la classifica, sotto il campo (si vede scorrendo), così non dà fastidio mentre si tira.
   - Finché la partita non parte, sui telefoni ci si allena: i tiri non contano. Chi entra a partita iniziata si allena e gioca dalla prossima.

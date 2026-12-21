@@ -109,6 +109,25 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
     if (settings.auto && state.phase === 'playing') timer = window.setTimeout(extract, settings.interval * 1000)
   }
 
+  /**
+   * Testo del bottone del tabellone. Se il tabellone ha fatto a pari merito la vincita
+   * appena assegnata a un altro, propone quella (è ciò che `claim` registrerebbe),
+   * non la successiva ancora in palio.
+   */
+  const claimLabel = (): string => {
+    const last = state.wins[state.wins.length - 1]
+    const out = new Set(state.drawn)
+    const wonTombola = state.wins.some((w) => w.prize === TOMBOLA && w.names.includes(hostName))
+    const tie =
+      tieOpen(state) &&
+      !!last &&
+      !last.names.includes(hostName) &&
+      (last.prize !== TOMBOLA + 1 || !wonTombola) &&
+      tabellone.some((card) => hasPrize(card, last.prize, out))
+    if ((tie || state.prize < 0) && last) return `Dichiara ${PRIZES[last.prize].toLowerCase()} (pari merito) sul tabellone`
+    return `Dichiara ${PRIZES[state.prize].toLowerCase()} sul tabellone`
+  }
+
   /** Controlla una vincita dichiarata. Restituisce un messaggio di errore, o null se è valida. */
   const claim = (name: string, marks: number[]): string | null => {
     const mine = cardsOf(name)
@@ -335,7 +354,7 @@ export function hostTombola(host: Host, hostName: string, el: HTMLElement): void
           ${assignedHtml(state)}
           ${
             playing || tieOpen(state)
-              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">Dichiara ${state.prize >= 0 ? PRIZES[state.prize].toLowerCase() : `${PRIZES[state.wins[state.wins.length - 1].prize].toLowerCase()} (pari merito)`} sul tabellone</button>
+              ? `<button id="claim" class="btn btn-secondary btn-wide" type="button">${claimLabel()}</button>
                  <p id="claim-msg" class="muted center"></p>`
               : ''
           }

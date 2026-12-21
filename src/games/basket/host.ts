@@ -1,6 +1,7 @@
 // Basket, lato host.
-// "Con gli altri": lo schermo grande fa solo da tabellone (impostazioni, 3-2-1, tempo,
-// classifica in diretta, podio); ognuno tira dal proprio telefono.
+// "Con gli altri": ognuno tira dal proprio telefono. L'host sceglie se giocare anche lui
+// (campo sul suo schermo, con classifica e comandi sotto) o se fare solo da tabellone
+// (impostazioni, 3-2-1, tempo, classifica in diretta, podio).
 // "Da solo": si gioca su questo dispositivo, senza codice né giocatori.
 
 import { celebrate } from '../../celebrate.ts'
@@ -8,6 +9,7 @@ import type { Host } from '../../net.ts'
 import { escapeHtml } from '../../util.ts'
 import type { Court } from './court.ts'
 import { playRound, type LocalRound } from './play.ts'
+import { playerView } from './player.ts'
 import {
   COUNTDOWN,
   DEFAULT_SETTINGS,
@@ -44,9 +46,11 @@ interface Saved {
   startAt: number
   scores: Record<string, { score: number; shots: number }>
   playing: string[]
+  /** L'host gioca anche lui dal suo schermo. */
+  hostPlays: boolean
 }
 
-export function hostBasket(host: Host, el: HTMLElement): void {
+export function hostBasket(host: Host, hostName: string, el: HTMLElement): void {
   const saved = host.gameState as Partial<Saved> | undefined
   if (saved?.mode === 'solo') return hostSolo(host, el, saved.settings ?? DEFAULT_SETTINGS)
 
@@ -57,10 +61,15 @@ export function hostBasket(host: Host, el: HTMLElement): void {
   let startAt = saved?.startAt ?? 0
   let scores: Record<string, { score: number; shots: number }> = saved?.scores ?? {}
   let playing = new Set(saved?.playing ?? [])
+  let hostPlays = saved?.hostPlays ?? true
   /** Chi ha appena segnato: la sua riga si accende per un attimo. */
   const flash = new Map<string, number>()
 
   const connected = (name: string) => host.playerList.some((p) => p.name === name && p.connected)
+  /** I giocatori entrati con il codice (l'host è a parte). */
+  const others = () => host.playerList.filter((p) => !p.isHost)
+  /** Chi giocherebbe se la partita partisse adesso. */
+  const candidates = () => [...(hostPlays ? [hostName] : []), ...others().filter((p) => p.connected).map((p) => p.name)]
   const total = () => totalShots(settings.kind)
   const endAt = () => startAt + SECONDS * 1000
 
@@ -72,7 +81,7 @@ export function hostBasket(host: Host, el: HTMLElement): void {
   }
 
   const publicState = (): PublicState => {
-    const names = new Set([...playing, ...host.playerList.map((p) => p.name)])
+    const names = new Set([...playing, ...(hostPlays ? [hostName] : []), ...others().map((p) => p.name)])
     const players: PlayerScore[] = [...names]
       .map((name) => ({
         name,
@@ -88,7 +97,7 @@ export function hostBasket(host: Host, el: HTMLElement): void {
   const sync = () => {
     const s = publicState()
     host.sendGame({ t: 'state', s } satisfies ToClient)
-    host.gameState = { mode: 'gruppo', settings, phase, seed, round, startAt, scores, playing: [...playing] } satisfies Saved
+    host.gameState = { mode: 'gruppo', settings, phase, seed, round, startAt, scores, playing: [...playing], hostPlays } satisfies Saved
     host.save()
     draw(s)
   }
@@ -96,7 +105,7 @@ export function hostBasket(host: Host, el: HTMLElement): void {
   // --- Partita -------------------------------------------------------------
 
   const startGame = () => {
-    const online = host.playerList.filter((p) => p.connected).map((p) => p.name)
+    const online = candidates()
     if (!online.length) return
     playing = new Set(online)
     scores = Object.fromEntries(online.map((n) => [n, { score: 0, shots: 0 }]))
@@ -145,8 +154,8 @@ export function hostBasket(host: Host, el: HTMLElement): void {
 
   // --- Messaggi dai telefoni -----------------------------------------------
 
-  host.onGameMessage = (from, data) => {
-    const msg = data as ToHost
+  /** Un tiro della partita, da un telefono o dall'host che gioca. */
+  const onShot = (from: string, msg: ToHost) => {
     if (msg?.t !== 'shot' || phase !== 'play' || msg.round !== round || !playing.has(from)) return
     const rec = (scores[from] ??= { score: 0, shots: 0 })
     const n = Number(msg.n)
@@ -161,6 +170,9 @@ export function hostBasket(host: Host, el: HTMLElement): void {
     if (total() && allDone()) return end()
     sync()
   }
+  host.onGameMessage = (from, data) => {
+    if (from !== hostName) onShot(from, data as ToHost)
+  }
   host.onJoin = () => sync()
   host.onPlayers = () => {
     if (phase === 'play' && total() && allDone()) return end()
@@ -171,8 +183,24 @@ export function hostBasket(host: Host, el: HTMLElement): void {
   // --- Disegno dello schermo -----------------------------------------------
 
   let screen = ''
+  /** Schermata dell'host che gioca (campo e comandi), finché resta quella. */
+  let showMine: ((s: PublicState) => void) | null = null
 
   const draw = (s: PublicState) => {
+    if (hostPlays) {
+      if (screen !== 'mine' || !showMine) {
+        screen = 'mine'
+        showMine = playerView(el, hostName, {
+          send: (msg) => onShot(hostName, msg),
+          isHost: true,
+          top: (st) => (st?.phase === 'setup' ? setupHtml() : ''),
+          bottom: (st) => (st ? mineBottomHtml(st) : ''),
+          bind: bindMine,
+        })
+      }
+      return showMine(s)
+    }
+    showMine = null
     const kind = s.phase === 'countdown' || s.phase === 'play' ? 'play' : s.phase
     if (s.phase === 'setup') {
       screen = kind
@@ -186,26 +214,80 @@ export function hostBasket(host: Host, el: HTMLElement): void {
     if (kind === 'play') refreshPlay(s)
   }
 
-  const buildSetup = () => {
-    const players = host.playerList
-    const online = players.filter((p) => p.connected)
-    el.innerHTML = `
+  /** Impostazioni, giocatori e "Inizia" (uguali per tabellone e host che gioca). */
+  const setupHtml = () => {
+    const players = others()
+    const ready = candidates().length > 0
+    return `
       <div class="narrow">
         <h2>Impostazioni</h2>
+        <div class="tb-settings">
+          <label class="check"><input id="hostPlays" type="checkbox" ${hostPlays ? 'checked' : ''}> Gioco anch'io da questo schermo</label>
+          <p class="muted">${hostPlays ? 'Tiri anche tu: il campo è qui sotto, la classifica sotto il campo.' : 'Questo schermo fa da tabellone con tempo e classifica: meglio un PC o una TV.'}</p>
+        </div>
         ${settingsHtml(settings)}
         <h2>Giocatori</h2>
         ${
-          players.length
-            ? `<ul class="players">${players.map((p) => `<li class="${p.connected ? '' : 'offline'}"><span>${escapeHtml(p.name)}</span></li>`).join('')}</ul>`
+          players.length || hostPlays
+            ? `<ul class="players">${hostPlays ? `<li><span>${escapeHtml(hostName)} (tu)</span></li>` : ''}${players.map((p) => `<li class="${p.connected ? '' : 'offline'}"><span>${escapeHtml(p.name)}</span></li>`).join('')}</ul>`
             : '<p class="muted">Nessun giocatore: fai entrare qualcuno con il codice.</p>'
         }
-        <p class="muted">Mentre aspettate, sui telefoni ci si può allenare: i tiri non contano.</p>
-        <button id="go" class="btn btn-wide" type="button" ${online.length ? '' : 'disabled'}>Inizia</button>
-        ${online.length ? '' : '<p class="muted center">Serve almeno un giocatore: fallo entrare con il codice.</p>'}
+        <p class="muted">${hostPlays ? 'Mentre aspettate ci si può allenare, qui sotto e sui telefoni: i tiri non contano.' : 'Mentre aspettate, sui telefoni ci si può allenare: i tiri non contano.'}</p>
+        <button id="go" class="btn btn-wide" type="button" ${ready ? '' : 'disabled'}>Inizia</button>
+        ${ready ? '' : '<p class="muted center">Serve almeno un giocatore: fallo entrare con il codice.</p>'}
       </div>
     `
+  }
+
+  const bindSetup = () => {
     bindSettings(el, settings)
+    el.querySelector<HTMLInputElement>('#hostPlays')!.onchange = (e) => {
+      hostPlays = (e.target as HTMLInputElement).checked
+      screen = ''
+      sync()
+    }
     el.querySelector('#go')!.addEventListener('click', startGame)
+  }
+
+  const buildSetup = () => {
+    el.innerHTML = setupHtml()
+    bindSetup()
+  }
+
+  /** Sotto il campo dell'host che gioca: classifica in diretta e comandi. */
+  const mineBottomHtml = (s: PublicState): string => {
+    if (s.phase === 'countdown' || s.phase === 'play') {
+      const now = Date.now()
+      const lit = new Set([...flash].filter(([, t]) => now - t < 1500).map(([n]) => n))
+      return `
+        <h2>Classifica</h2>
+        ${scoresHtml(s, { me: hostName, flash: lit })}
+        <button id="stop" class="btn btn-secondary btn-wide" type="button">Termina partita</button>`
+    }
+    if (s.phase === 'ended')
+      return `
+        <div class="row center">
+          <button id="again" class="btn" type="button">Rigioca</button>
+          <button id="config" class="btn btn-secondary" type="button">Cambia impostazioni</button>
+        </div>`
+    return ''
+  }
+
+  const bindMine = () => {
+    if (el.querySelector('#hostPlays')) bindSetup()
+    bindEndControls()
+  }
+
+  /** "Termina partita", "Rigioca" e "Cambia impostazioni", dove ci sono. */
+  const bindEndControls = () => {
+    el.querySelector('#stop')?.addEventListener('click', () => {
+      if (confirm('Terminare la partita adesso? Vale la classifica di questo momento.')) end()
+    })
+    el.querySelector('#again')?.addEventListener('click', startGame)
+    el.querySelector('#config')?.addEventListener('click', () => {
+      phase = 'setup'
+      sync()
+    })
   }
 
   const buildPlay = () => {
@@ -220,9 +302,7 @@ export function hostBasket(host: Host, el: HTMLElement): void {
         <button id="stop" class="btn btn-secondary btn-wide" type="button">Termina partita</button>
       </div>
     `
-    el.querySelector('#stop')!.addEventListener('click', () => {
-      if (confirm('Terminare la partita adesso? Vale la classifica di questo momento.')) end()
-    })
+    bindEndControls()
   }
 
   const refreshPlay = (s: PublicState) => {
@@ -253,11 +333,7 @@ export function hostBasket(host: Host, el: HTMLElement): void {
         </div>
       </div>
     `
-    el.querySelector('#again')!.addEventListener('click', startGame)
-    el.querySelector('#config')!.addEventListener('click', () => {
-      phase = 'setup'
-      sync()
-    })
+    bindEndControls()
   }
 
   // Ripresa dopo un refresh: fasi e tempi si ricalcolano dall'ora di inizio.

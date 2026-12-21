@@ -64,6 +64,8 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Basket: nuova prova di Gianmarco, la difficoltà va bene (2026-12-17)
 - [x] Basket in 3D con three.js (2026-12-17)
 - [x] Basket 3D: prova di Gianmarco, tutto ok (2026-12-17)
+- [x] Basket: anche l'host può giocare "Con gli altri" (2026-12-21)
+- [x] Basket: prova di Gianmarco con l'host che gioca e almeno un telefono (2026-12-21)
 - [x] **Battuta finale** (era Puntini puntini): regole concordate (`docs/giochi/battuta.md`, 2026-12-17)
 - [x] Battuta finale: prima versione (2026-12-17)
 - [ ] Battuta finale: prova di Gianmarco con più dispositivi

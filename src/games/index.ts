@@ -96,7 +96,7 @@ export function hostGame(host: Host): void {
       hostQuiz(host, el)
       break
     case 'basket':
-      hostBasket(host, el)
+      hostBasket(host, hostName ?? 'Host', el)
       break
     case 'battuta':
       hostBattuta(host, hostName ?? 'Host', el)

@@ -121,11 +121,11 @@ export const GAMES: Game[] = [
     description: 'Tira a canestro con il dito dal tuo telefono: vince chi segna di più, a tempo o con 10 o 15 tiri.',
     minPlayers: 1,
     maxPlayers: MAX_PLAYERS,
-    hostPlays: false,
+    hostPlays: true,
     ready: true,
     color: '#ff7a1a',
     modes: [
-      { id: 'gruppo', label: '👥 Con gli altri', hint: 'Ognuno tira dal suo telefono, questo schermo fa da tabellone con tempo e classifica.' },
+      { id: 'gruppo', label: '👥 Con gli altri', hint: 'Ognuno tira dal suo telefono, anche tu da qui (o questo schermo fa solo da tabellone).' },
       { id: 'solo', label: '🏀 Da solo', hint: 'Giochi tu su questo dispositivo, senza codice né giocatori.', solo: true },
     ],
   },
