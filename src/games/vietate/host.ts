@@ -384,7 +384,7 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
             </div>`,
           )
           .join('')}</div>
-        <button id="reshuffle" class="btn btn-secondary btn-wide" type="button">🔀 Rimescola</button>
+        <button id="reshuffle" class="btn btn-secondary btn-wide reshuffle" type="button">🔀 Rimescola</button>
         <button id="go" class="btn btn-wide" type="button" ${problem ? 'disabled' : ''}>Inizia la partita</button>
         ${problem ? `<p class="muted center">${problem}</p>` : ''}
       </div>`

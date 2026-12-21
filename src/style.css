@@ -2956,3 +2956,8 @@ button.bf-answer {
 .pv-board .pv-turn {
   font-size: clamp(1.15rem, 2.2vw, 1.7rem);
 }
+
+/* Impostazioni a squadre (Quiz, Mimo, Parole vietate): spazio tra "Rimescola" e "Inizia la partita". */
+.reshuffle {
+  margin-bottom: 1.2rem;
+}

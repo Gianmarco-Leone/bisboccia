@@ -405,7 +405,7 @@ export function hostQuiz(host: Host, el: HTMLElement): void {
                   </div>`,
                 )
                 .join('')}</div>
-              <button id="reshuffle" class="btn btn-secondary btn-wide" type="button">🔀 Rimescola</button>`
+              <button id="reshuffle" class="btn btn-secondary btn-wide reshuffle" type="button">🔀 Rimescola</button>`
             : `<h2>Giocatori</h2>
               ${
                 players.length
