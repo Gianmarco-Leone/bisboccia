@@ -2961,3 +2961,59 @@ button.bf-answer {
 .reshuffle {
   margin-bottom: 1.2rem;
 }
+
+/* Parole vietate, lancio prima del "Via!": bottone e campo in cui scorrono "Standard" e "Tempo doppio". */
+.pv-roll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0.8rem 0;
+}
+
+.pv-reel {
+  min-width: 12rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed #ff8a3d;
+  border-radius: 14px;
+  background: var(--input-bg);
+  color: var(--muted);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+  user-select: none;
+}
+
+.pv-reel-spinning {
+  color: var(--text);
+  border-style: solid;
+}
+
+.pv-reel-normal,
+.pv-reel-double {
+  border-style: solid;
+  color: var(--primary);
+  box-shadow: 0 0 16px rgb(255 138 61 / 0.45);
+  animation: pv-pop 0.35s ease-out;
+}
+
+.pv-reel-double {
+  color: #ff8a3d;
+}
+
+@keyframes pv-pop {
+  from {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.pv-x2 {
+  color: #ff8a3d;
+}
+
+.pv-board .pv-reel {
+  font-size: clamp(1.3rem, 2.6vw, 2rem);
+}

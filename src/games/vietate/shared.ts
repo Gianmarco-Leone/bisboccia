@@ -30,6 +30,15 @@ export const TEAMS = [
 
 export const teamLabel = (t: number) => `${TEAMS[t].emoji} ${TEAMS[t].name}`
 
+/**
+ * Lancio prima del "Via!": none = da fare; spinning = le parole scorrono;
+ * normal / double = il turno dura il tempo impostato o il doppio.
+ */
+export type Spin = 'none' | 'spinning' | 'normal' | 'double'
+/** Quanto scorrono le parole del lancio, in millisecondi. */
+export const SPIN_MS = 3000
+const SPIN_WORDS = { normal: 'Standard', double: 'Tempo doppio' }
+
 /** "Passo" a disposizione in ogni turno. */
 export const PASSES = 3
 /** Secondi del riepilogo prima del turno dopo. */
@@ -62,7 +71,10 @@ export interface PublicState {
   rounds: number
   speaker: string
   speakerTeam: number
+  /** Lancio del turno (prima del "Via!"). */
+  spin: Spin
   left: number
+  /** Durata del turno: il tempo impostato, o il doppio se il lancio dice "Tempo doppio". */
   seconds: number
   /** Secondi al turno dopo, nel riepilogo. */
   next: number
@@ -83,7 +95,7 @@ export interface Mine {
 export type ToClient = { t: 'state'; s: PublicState; mine: Mine }
 
 /** I bottoni mandano la parola della carta: così un doppio tocco non vale per la carta dopo. */
-export type ToHost = { t: 'go' } | { t: 'ok'; word: string } | { t: 'pass'; word: string } | { t: 'buzz'; word: string }
+export type ToHost = { t: 'spin' } | { t: 'go' } | { t: 'ok'; word: string } | { t: 'pass'; word: string } | { t: 'buzz'; word: string }
 
 /** Mescola un elenco (Fisher-Yates), restituendone una copia. */
 export function shuffle<T>(list: T[]): T[] {
@@ -157,6 +169,37 @@ export function tick(el: HTMLElement, s: PublicState, key: string): boolean {
 export const timerHtml = (s: PublicState) =>
   `<div class="dr-timer mm-timer pv-timer ${s.phase === 'playing' && s.left <= 10 ? 'hurry' : ''}">${s.phase === 'playing' ? s.left : ''}</div>`
 
+/** Lancio: bottone (solo per chi spiega) e campo in cui scorrono le parole. */
+export function rollHtml(s: PublicState, button: boolean): string {
+  const text = s.spin === 'normal' || s.spin === 'double' ? SPIN_WORDS[s.spin] : s.spin === 'spinning' ? SPIN_WORDS.normal : '?'
+  return `
+    <div class="pv-roll">
+      ${button ? `<button id="spin" class="btn btn-secondary" type="button" ${s.spin === 'none' ? '' : 'disabled'}>🎲 Lancia</button>` : ''}
+      <div class="pv-reel pv-reel-${s.spin}" aria-live="polite">${text}</div>
+    </div>`
+}
+
+/** Fa scorrere le parole nel campo del lancio, rallentando, finché arriva il risultato dall'host. */
+export function animateReel(root: HTMLElement): void {
+  const reel = root.querySelector<HTMLElement>('.pv-reel-spinning')
+  if (!reel || reel.dataset.anim) return
+  reel.dataset.anim = '1'
+  let delay = 60
+  let i = 0
+  const step = () => {
+    if (!reel.isConnected || !reel.classList.contains('pv-reel-spinning')) return
+    i++
+    reel.textContent = i % 2 ? SPIN_WORDS.double : SPIN_WORDS.normal
+    delay = Math.min(delay * 1.1, 420)
+    setTimeout(step, delay)
+  }
+  setTimeout(step, delay)
+}
+
+/** Testo del risultato del lancio. */
+export const spinText = (s: PublicState) =>
+  s.spin === 'double' ? `⏱️ Tempo doppio: ${s.seconds} secondi!` : s.spin === 'normal' ? `Turno standard: ${s.seconds} secondi.` : ''
+
 /** Chi spiega, con la squadra. */
 export const speakerLabel = (s: PublicState) => `<strong>${escapeHtml(s.speaker)}</strong> (${teamLabel(s.speakerTeam)})`
 
@@ -168,7 +211,8 @@ export const cardHtml = (c: Card) => `
   </div>`
 
 /** Punti del turno in corso. */
-export const turnHtml = (s: PublicState) => `<div class="pv-turn">Turno: <strong>${signed(turnPoints(s.log))}</strong></div>`
+export const turnHtml = (s: PublicState) =>
+  `<div class="pv-turn">Turno: <strong>${signed(turnPoints(s.log))}</strong>${s.spin === 'double' ? ' <small class="pv-x2">⏱️ tempo doppio</small>' : ''}</div>`
 
 const icon = (r: LogRow) => ({ ok: '✅', pass: '⏭️', buzz: '📢', time: '⏰' })[r.outcome]
 
@@ -275,7 +319,7 @@ export function playerView(
   const myTeam = s.players.find((p) => p.name === me)?.team ?? null
   const mate = myTeam === s.speakerTeam
   keepAwake(iSpeak && (s.phase === 'ready' || s.phase === 'playing'))
-  const key = JSON.stringify(['p', s.phase, s.round, s.speaker, s.log.length, s.players, s.teams, mine, extra.html])
+  const key = JSON.stringify(['p', s.phase, s.round, s.speaker, s.spin, s.log.length, s.players, s.teams, mine, extra.html])
   if (tick(el, s, key)) return
 
   let main = ''
@@ -292,11 +336,17 @@ export function playerView(
     main = iSpeak
       ? `
         <p class="center mm-big">🗣️ Tocca a te spiegare!</p>
-        <p class="center">Hai <strong>${s.seconds} secondi</strong> per far indovinare più parole possibile ai ${teamLabel(s.speakerTeam)}.
+        <p class="center">${
+          s.spin === 'none' ? 'Prima lancia: il turno può essere standard o a tempo doppio.' : s.spin === 'spinning' ? 'Vediamo…' : `<strong>${spinText(s)}</strong>`
+        }</p>
+        ${rollHtml(s, true)}
+        <p class="center muted">Fai indovinare più parole possibile ai ${teamLabel(s.speakerTeam)}.
         Non dire le parole vietate e nemmeno un pezzo della parola. Puoi passare ${PASSES} volte.</p>
-        <button id="go" class="btn btn-wide mm-ok" type="button">▶️ Via!</button>`
+        <button id="go" class="btn btn-wide mm-ok" type="button" ${s.spin === 'normal' || s.spin === 'double' ? '' : 'disabled'}>▶️ Via!</button>`
       : `
         <p class="center mm-big">🗣️ Sta per spiegare ${speakerLabel(s)}</p>
+        ${rollHtml(s, false)}
+        <p class="center">${spinText(s)}</p>
         <p class="center muted">${
           mate
             ? 'Preparati a indovinare a voce!'
@@ -356,5 +406,10 @@ export function playerView(
   press('#pass', { t: 'pass', word })
   press('#buzz', { t: 'buzz', word })
   el.querySelector('#go')?.addEventListener('click', () => act.send({ t: 'go' }))
+  el.querySelector<HTMLButtonElement>('#spin')?.addEventListener('click', (e) => {
+    ;(e.currentTarget as HTMLButtonElement).disabled = true
+    act.send({ t: 'spin' })
+  })
+  animateReel(el)
   extra.bind(el)
 }

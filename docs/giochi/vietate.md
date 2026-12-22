@@ -25,7 +25,12 @@ nome, carte e grafica nostri).
 
 ## Turno
 
-1. Chi spiega preme **"Via!"** e parte il timer.
+1. Chi spiega preme **"🎲 Lancia"**: nel campo accanto scorrono "Standard" e
+   "Tempo doppio" e dopo 3 secondi si fermano su una delle due (metà e metà,
+   lo decide l'host). Con "Tempo doppio" il turno dura il doppio del tempo
+   impostato. Il lancio si fa una volta sola per turno e tutti vedono il
+   risultato. Poi chi spiega preme **"Via!"** (spento finché le parole
+   scorrono) e parte il timer.
 2. Chi spiega vede sul telefono la **parola** da far indovinare e **5 parole
    vietate**. Non può dirle, e nemmeno un pezzo della parola da indovinare.
 3. I compagni di squadra indovinano **a voce** e vedono solo timer e punti.

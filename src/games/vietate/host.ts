@@ -7,10 +7,14 @@ import type { Host } from '../../net.ts'
 import { escapeHtml } from '../../util.ts'
 import { CARDS, type Card } from './cards.ts'
 import {
+  animateReel,
   buzzer,
   lastHtml,
   PASSES,
   playerView,
+  rollHtml,
+  SPIN_MS,
+  spinText,
   podiumHtml,
   RESULT_SECONDS,
   scoresHtml,
@@ -29,6 +33,7 @@ import {
   type Phase,
   type PublicState,
   type Settings,
+  type Spin,
   type ToClient,
   type ToHost,
 } from './shared.ts'
@@ -49,6 +54,10 @@ interface Game {
   turn: number
   speaker: string
   card: Card | null
+  /** Lancio del turno e quando finisce di scorrere (ora del dispositivo). */
+  spin: Spin
+  spinResult: 'normal' | 'double'
+  spinAt: number
   passes: number
   log: LogRow[]
   /** Fine del tempo e inizio del turno dopo (ora del dispositivo, in millisecondi). */
@@ -68,6 +77,9 @@ const blank = (): Game => ({
   turn: 0,
   speaker: '',
   card: null,
+  spin: 'none',
+  spinResult: 'normal',
+  spinAt: 0,
   passes: PASSES,
   log: [],
   endsAt: 0,
@@ -172,6 +184,7 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
     if (g.turn >= g.queue.length) return endGame()
     g.speaker = g.queue[g.turn]
     g.card = null
+    g.spin = 'none'
     g.passes = PASSES
     g.log = []
     g.phase = 'ready'
@@ -205,6 +218,16 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
 
   // --- Tempo -----------------------------------------------------------------
 
+  /** Durata del turno: il doppio se il lancio ha detto "Tempo doppio". */
+  const turnSeconds = () => (g.spin === 'double' ? settings.seconds * 2 : settings.seconds)
+
+  /** Fine del lancio: le parole si fermano sul risultato. */
+  const stopSpin = () => {
+    if (g.phase !== 'ready' || g.spin !== 'spinning') return
+    g.spin = g.spinResult
+    sync()
+  }
+
   const left = () => Math.max(0, Math.ceil((g.endsAt - Date.now()) / 1000))
 
   setInterval(() => {
@@ -216,6 +239,7 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
       if (Date.now() >= g.nextAt) nextTurn()
       else sync()
     } else if (g.phase === 'ready') {
+      if (g.spin === 'spinning' && Date.now() >= g.spinAt) stopSpin()
       // Chi deve spiegare è sparito prima del "Via!": dopo un po' tocca al prossimo.
       if (connected(g.speaker)) awaySince = 0
       else if (!awaySince) awaySince = Date.now()
@@ -233,8 +257,9 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
       rounds: settings.rounds,
       speaker: g.speaker,
       speakerTeam: teamOf(g.speaker),
-      left: g.phase === 'playing' ? left() : settings.seconds,
-      seconds: settings.seconds,
+      spin: g.spin,
+      left: g.phase === 'playing' ? left() : turnSeconds(),
+      seconds: turnSeconds(),
       next: g.phase === 'result' ? Math.max(0, Math.ceil((g.nextAt - Date.now()) / 1000)) : 0,
       log: g.log,
       buzzes: g.buzzes,
@@ -262,10 +287,21 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
   // --- Messaggi --------------------------------------------------------------
 
   const handle = (from: string, msg: ToHost) => {
+    if (msg.t === 'spin') {
+      // Metà e metà: turno standard o a tempo doppio. Il risultato lo decide l'host.
+      if (from !== g.speaker || g.phase !== 'ready' || g.spin !== 'none') return
+      g.spin = 'spinning'
+      g.spinResult = Math.random() < 0.5 ? 'double' : 'normal'
+      g.spinAt = Date.now() + SPIN_MS
+      setTimeout(stopSpin, SPIN_MS)
+      sync()
+      return
+    }
     if (msg.t === 'go') {
-      if (from !== g.speaker || g.phase !== 'ready') return
+      // "Via!" solo dopo il lancio, quando le parole si sono fermate.
+      if (from !== g.speaker || g.phase !== 'ready' || (g.spin !== 'normal' && g.spin !== 'double')) return
       g.phase = 'playing'
-      g.endsAt = Date.now() + settings.seconds * 1000
+      g.endsAt = Date.now() + turnSeconds() * 1000
       g.passes = PASSES
       g.log = []
       drawCard()
@@ -429,13 +465,15 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
 
   /** L'host non gioca: tabellone per lo schermo grande, senza la carta. */
   const drawBoard = (s: PublicState) => {
-    const key = JSON.stringify(['b', s.phase, s.round, s.speaker, s.log.length, s.players, s.teams, connected(s.speaker)])
+    const key = JSON.stringify(['b', s.phase, s.round, s.speaker, s.spin, s.log.length, s.players, s.teams, connected(s.speaker)])
     if (tick(el, s, key)) return
     let main = ''
     if (s.phase === 'ready') {
       main = `
         <p class="center mm-big">🗣️ Tocca a ${speakerLabel(s)}</p>
-        <p class="center muted">Quando preme "Via!" sul telefono parte il tempo.</p>`
+        ${rollHtml(s, false)}
+        <p class="center mm-big">${spinText(s)}</p>
+        <p class="center muted">${s.spin === 'none' ? 'Prima lancia dal telefono: turno standard o a tempo doppio.' : 'Quando preme "Via!" sul telefono parte il tempo.'}</p>`
     } else if (s.phase === 'playing') {
       main = `
         <p class="center mm-big">🗣️ Spiega ${speakerLabel(s)}</p>
@@ -466,6 +504,7 @@ export function hostVietate(host: Host, hostName: string, el: HTMLElement): void
         </aside>
       </div>`
     bindHost(el)
+    animateReel(el)
   }
 
   if (g.phase === 'setup') {
