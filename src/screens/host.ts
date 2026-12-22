@@ -1,10 +1,11 @@
 import QRCode from 'qrcode'
 import { findGame, type Game } from '../games.ts'
-import { Host } from '../net.ts'
+import { connectionProblem, Host } from '../net.ts'
 import { clearHost, loadHost, type HostSession } from '../session.ts'
 import { cleanName, escapeHtml, goHome, joinUrl, render, saveName, savedName } from '../util.ts'
 import { hostGame } from '../games/index.ts'
 import { bindShare, shareHtml } from '../share.ts'
+import { setPlaying } from '../windows.ts'
 import { showHome } from './home.ts'
 import { playersHtml } from './players.ts'
 
@@ -89,12 +90,12 @@ async function newGame(game: Game, hostName: string | null): Promise<void> {
   const host = new Host(game, hostName)
   try {
     await host.open()
-  } catch {
+  } catch (err) {
     host.close()
     const app = render(`
       <main class="page narrow center">
         <h1>Ops!</h1>
-        <p>Non riesco a creare la partita. Controlla la connessione a internet e riprova.</p>
+        <p>Non riesco a creare la partita. ${connectionProblem(err)}</p>
         <button class="btn" type="button">Torna alla home</button>
       </main>
     `)
@@ -127,12 +128,12 @@ export async function resumeHost(session: HostSession): Promise<void> {
   host.gameState = session.game
   try {
     await host.open(session.code)
-  } catch {
+  } catch (err) {
     host.close()
     const app = render(`
       <main class="page narrow center">
         <h1>Ops!</h1>
-        <p>Non riesco a riaprire la partita ${session.code}. Controlla la connessione a internet e riprova.</p>
+        <p>Non riesco a riaprire la partita ${session.code}. ${connectionProblem(err)}</p>
         <div class="row center">
           <button id="home" class="btn btn-secondary" type="button">Torna alla home</button>
           <button id="retry" class="btn" type="button">Riprova</button>
@@ -147,6 +148,7 @@ export async function resumeHost(session: HostSession): Promise<void> {
 }
 
 function enter(host: Host): void {
+  setPlaying({ code: host.code, name: host.hostName ?? '' })
   if (host.started) hostGame(host)
   else showLobby(host)
 }

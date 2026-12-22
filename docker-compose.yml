@@ -18,6 +18,20 @@ services:
     # quindi i telefoni la raggiungono con http://<IP del Mac>:5210
     ports:
       - "5210:5210"
+    # In sviluppo il gioco usa il server PeerJS qui sotto invece di quello pubblico (vedi src/net.ts)
+    environment:
+      VITE_PEER_PORT: "5211"
     # --host 0.0.0.0 è fondamentale: senza, Vite ascolta solo dentro il container e dal Mac non lo vedi.
     # --strictPort: se la 5210 è occupata si ferma invece di cambiare porta di nascosto.
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5210 --strictPort"
+
+  # Server di segnalazione PeerJS locale, solo per lo sviluppo: quello pubblico blocca la rete
+  # se si fanno troppe prove (errore 429). Pacchetto ufficiale `peer`, open source (MIT), gratuito.
+  # L'immagine Docker ufficiale di PeerJS è solo per processori Intel, quindi uso quella di Node.
+  peerjs:
+    image: node:22-alpine
+    container_name: bisboccia-peerjs
+    # raggiungibile anche dai telefoni sulla stessa Wi-Fi: http://<IP del Mac>:5211
+    ports:
+      - "5211:5211"
+    command: npx --yes peer@1.0.2 --port 5211

@@ -119,7 +119,8 @@ In arrivo: Undercover.
 
 ## Sviluppo in locale (Docker)
 
-In locale tutto gira in un container Docker: sul Mac non serve installare
+In locale tutto gira in Docker: un container per il sito (porta 5210) e uno
+per il server PeerJS di prova (porta 5211). Sul Mac non serve installare
 Node.js. In produzione il sito è su Vercel (vedi sotto).
 
 ### Configurazione iniziale (una volta sola)
@@ -145,8 +146,9 @@ Node.js. In produzione il sito è su Vercel (vedi sotto).
    `Local: http://localhost:5210/` il sito è pronto.
 4. Apri [http://localhost:5210](http://localhost:5210).
 
-Serve anche una connessione a internet, perché i dispositivi si trovano
-tramite il server pubblico di PeerJS.
+In locale i dispositivi si trovano tramite il server PeerJS del container
+`bisboccia-peerjs`, così puoi fare tutte le prove che vuoi. Il sito pubblicato
+usa invece il server pubblico di PeerJS.
 
 ### Sviluppo di tutti i giorni
 
@@ -196,16 +198,24 @@ reinstalla le dipendenze da solo.
 - **`Port 5210 is already in use`**: un altro programma usa la porta 5210.
   Fermalo, oppure cambia `5210` nel `docker-compose.yml` (in tutti e tre i
   punti).
+- **"Non riesco a creare la partita" in locale**: controlla che il server PeerJS
+  di prova sia acceso con `docker logs bisboccia-peerjs`; se non c'è, lancia
+  `docker compose up -d`.
+- **`Port 5211 is already in use`**: cambia `5211` nel `docker-compose.yml` (in
+  tutti i punti).
+- **"Non riesco a creare la partita" sul sito pubblicato, ma internet funziona**: il server pubblico
+  di PeerJS può bloccare per un po' la tua rete se riceve troppe richieste.
+  Per controllare apri <https://0.peerjs.com/peerjs>: se dice "You are being
+  rate limited" (errore 1015) è questo. Chiudi le schede del gioco aperte,
+  aspetta qualche minuto e riprova; se hai fretta usa l'hotspot del telefono.
 - **Errori strani sulle dipendenze**: `docker compose down -v` e poi
   `docker compose up`.
 
 ### Provare con più giocatori
 
 - **Sullo stesso computer**: apri il sito in più schede o finestre del browser.
-  Una fa da host, le altre entrano con il codice. Le schede in incognito dello
-  stesso browser contano come un solo dispositivo: per simulare giocatori
-  diversi usa browser diversi (es. Chrome normale, Chrome in incognito,
-  Safari), oppure nomi diversi in ogni scheda.
+  Una fa da host, le altre entrano con il codice. Ogni finestra è un giocatore
+  a sé: basta scrivere un nome diverso in ognuna.
 - **Con il telefono** (telefono e Mac sulla stessa rete Wi-Fi):
   1. trova l'indirizzo IP del Mac con `ipconfig getifaddr en0` (da qui in
      poi `<IP_MACCHINA>`); può cambiare da un giorno all'altro;

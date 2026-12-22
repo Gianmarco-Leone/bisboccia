@@ -2,7 +2,7 @@ import './style.css'
 import { loadClient, loadHost } from './session.ts'
 import { HOST_URL, resumeHost } from './screens/host.ts'
 import { showHome } from './screens/home.ts'
-import { joinGame, showJoin } from './screens/join.ts'
+import { rejoinGame, showJoin } from './screens/join.ts'
 
 const params = new URLSearchParams(location.search)
 const code = params.get('code')
@@ -14,7 +14,7 @@ if (location.search === HOST_URL && hostSession) {
   resumeHost(hostSession)
 } else if (code && /^\d{4}$/.test(code)) {
   // Arrivo dal QR code (es. /?code=1234). Se ero già in questa partita rientro subito.
-  if (clientSession?.code === code) joinGame(code, clientSession.name)
+  if (clientSession?.code === code) rejoinGame(code, clientSession.name)
   else showJoin(code)
 } else {
   showHome()

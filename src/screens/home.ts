@@ -2,7 +2,7 @@ import { GAMES, TEST_GAME, type Game } from '../games.ts'
 import { escapeHtml, render } from '../util.ts'
 import { loadClient } from '../session.ts'
 import { openGame } from './host.ts'
-import { joinGame, showJoin } from './join.ts'
+import { rejoinGame, showJoin } from './join.ts'
 
 export function showHome(): void {
   history.replaceState(null, '', location.pathname)
@@ -76,7 +76,7 @@ export function showHome(): void {
   })
 
   app.querySelector('#test')!.addEventListener('click', () => openGame(TEST_GAME))
-  app.querySelector('#rejoin')?.addEventListener('click', () => joinGame(playing!.code, playing!.name))
+  app.querySelector('#rejoin')?.addEventListener('click', () => rejoinGame(playing!.code, playing!.name))
 
   const codeInput = app.querySelector<HTMLInputElement>('#code')!
   codeInput.addEventListener('input', () => {

@@ -1,9 +1,10 @@
 // Connessione peer-to-peer con PeerJS, topologia a stella:
 // l'host tiene l'elenco dei giocatori e lo stato, i client parlano solo con l'host.
 
-import Peer, { type DataConnection } from 'peerjs'
+import Peer, { type DataConnection, type PeerOptions } from 'peerjs'
 import type { Game } from './games.ts'
 import { saveHost } from './session.ts'
+import { sameName } from './util.ts'
 
 /** Prefisso fisso del progetto, per non scontrarsi con altri siti sul server pubblico di PeerJS. */
 const PEER_PREFIX = 'bisboccia-q7m2x9-'
@@ -18,6 +19,7 @@ export interface PlayerInfo {
 export type HostMessage =
   | { type: 'welcome'; gameId: string; name: string; started: boolean }
   | { type: 'rejected'; reason: string }
+  | { type: 'replaced' } // lo stesso giocatore è entrato da un'altra finestra
   | { type: 'players'; players: PlayerInfo[] }
   | { type: 'started' }
   | { type: 'game'; data: unknown }
@@ -34,6 +36,35 @@ const PING_MS = 4000
 /** Dopo quanto silenzio una connessione si considera persa. */
 const TIMEOUT_MS = 15000
 
+/** Attesa massima tra un tentativo automatico di ricollegarsi e il successivo. */
+const MAX_RETRY_MS = 60000
+
+/**
+ * Quanto aspettare prima di riprovare: raddoppia a ogni tentativo fallito, fino a un minuto.
+ * Il server pubblico di PeerJS blocca per un po' chi fa troppe richieste (errore 429), e
+ * tutti i dispositivi sulla stessa Wi-Fi contano come uno solo: per questo aggiungo un po'
+ * di caso, così non riprovano tutti nello stesso istante.
+ */
+export function retryDelay(attempt: number, firstMs: number): number {
+  return Math.min(firstMs * 2 ** attempt, MAX_RETRY_MS) * (1 + Math.random() * 0.3)
+}
+
+/** Spiega in parole semplici perché il collegamento non è riuscito. */
+export function connectionProblem(err: unknown): string {
+  // L'errore vero resta nella Console del browser.
+  console.error('Collegamento non riuscito:', err)
+  if (!navigator.onLine) return 'Sembra che non ci sia internet. Controlla la connessione e riprova.'
+  const type = (err as { type?: string }).type ?? ''
+  if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(type)) {
+    return 'Il servizio che collega i dispositivi non risponde. Se internet funziona, aspetta qualche minuto e riprova.'
+  }
+  if ((err as Error).message === 'timeout') {
+    // Il codice esiste e il server risponde, ma i due dispositivi non riescono a parlarsi.
+    return 'La partita non risponde a questo dispositivo. Controlla che siate sulla stessa rete Wi-Fi e senza VPN, poi riprova.'
+  }
+  return 'Qualcosa è andato storto. Controlla la connessione a internet e riprova.'
+}
+
 /** Identificativo di questo dispositivo: serve a riconoscere chi rientra. */
 function deviceId(): string {
   const key = 'bisboccia-dispositivo'
@@ -47,10 +78,6 @@ function deviceId(): string {
 
 function randomCode(): string {
   return String(Math.floor(Math.random() * 10000)).padStart(4, '0')
-}
-
-function sameName(a: string, b: string): boolean {
-  return a.toLocaleLowerCase('it') === b.toLocaleLowerCase('it')
 }
 
 // ---------------------------------------------------------------------------
@@ -169,11 +196,19 @@ export class Host {
 
   private listen(): void {
     // Se perdo il server di segnalazione le connessioni restano, ma mi ricollego
-    // per poter accettare nuovi giocatori.
+    // per poter accettare nuovi giocatori. Se non riesce, aspetto sempre di più.
+    let attempt = 0
+    let openSince = Date.now()
+    this.peer.on('open', () => {
+      openSince = Date.now()
+    })
     this.peer.on('disconnected', () => {
+      // Riparto dall'attesa breve solo se il collegamento era rimasto su per un po'.
+      if (openSince && Date.now() - openSince > MAX_RETRY_MS) attempt = 0
+      openSince = 0
       setTimeout(() => {
         if (!this.peer.destroyed) this.peer.reconnect()
-      }, 1000)
+      }, retryDelay(attempt++, 1000))
     })
     this.peer.on('connection', (conn) => {
       this.lastSeen.set(conn, Date.now())
@@ -221,7 +256,12 @@ export class Host {
         return reject('Questo nome è già usato da un altro giocatore. Scegline un altro.')
       }
       // Rientro: lo stesso giocatore si ricollega e riprende il suo posto.
-      if (existing.conn && existing.conn !== conn) existing.conn.close()
+      // Se la vecchia finestra è ancora aperta la avviso, così non prova a riprendersi il posto.
+      const old = existing.conn
+      if (old && old !== conn) {
+        if (old.open) old.send({ type: 'replaced' } satisfies HostMessage)
+        setTimeout(() => old.close(), 500)
+      }
       existing.conn = conn
       existing.deviceId = device
     } else {
@@ -293,9 +333,14 @@ export class Client {
 
     await new Promise<void>((resolve, reject) => {
       const conn = peer.connect(PEER_PREFIX + this.code, { reliable: true })
-      const timer = setTimeout(() => fail(new Error('timeout')), 10000)
-      const onPeerError = (err: { type?: string }) => {
-        fail(new Error(err.type === 'peer-unavailable' ? 'not-found' : 'error'))
+      const timer = setTimeout(() => {
+        const pc = conn.peerConnection
+        console.error('Collegamento diretto non riuscito. ICE:', pc?.iceConnectionState, pc?.iceGatheringState)
+        fail(new Error('timeout'))
+      }, 10000)
+      // L'errore di PeerJS passa com'è, così il messaggio può spiegarne il motivo.
+      const onPeerError = (err: Error & { type?: string }) => {
+        fail(err.type === 'peer-unavailable' ? new Error('not-found') : err)
       }
       const fail = (err: Error) => {
         clearTimeout(timer)
@@ -373,10 +418,20 @@ function iceServers(): RTCIceServer[] {
   return servers
 }
 
+/**
+ * Server di segnalazione. In sviluppo è quello locale di docker-compose.yml, sullo stesso
+ * indirizzo da cui è aperto il sito; nel sito pubblicato è sempre quello pubblico di PeerJS.
+ */
+function signalingServer(): PeerOptions {
+  const port = import.meta.env.VITE_PEER_PORT
+  if (!import.meta.env.DEV || !port) return {}
+  return { host: location.hostname, port: Number(port), path: '/', secure: false }
+}
+
 /** Crea un Peer e aspetta che sia registrato sul server di segnalazione. */
 function openPeer(id?: string): Promise<Peer> {
   return new Promise((resolve, reject) => {
-    const options = { config: { iceServers: iceServers() } }
+    const options = { ...signalingServer(), config: { iceServers: iceServers() } }
     const peer = id ? new Peer(id, options) : new Peer(options)
     const onError = (err: unknown) => {
       peer.destroy()

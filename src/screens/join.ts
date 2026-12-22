@@ -1,8 +1,9 @@
 import { findGame } from '../games.ts'
-import { Client, type HostMessage, type PlayerInfo } from '../net.ts'
+import { Client, connectionProblem, retryDelay, type HostMessage, type PlayerInfo } from '../net.ts'
 import { clearClient, saveClient } from '../session.ts'
-import { cleanName, escapeHtml, goHome, render, saveName, savedName } from '../util.ts'
+import { cleanName, escapeHtml, goHome, render, sameName, saveName, savedName } from '../util.ts'
 import { clientGame } from '../games/index.ts'
+import { namesInOtherWindows, setPlaying } from '../windows.ts'
 import { playersHtml } from './players.ts'
 
 /** Schermata di ingresso: il giocatore scrive (o conferma) codice e nome. */
@@ -14,6 +15,7 @@ export function showJoin(code: string, error = ''): void {
       <button class="link back" type="button">← Home</button>
       <h1>Entra in partita</h1>
       ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+      <p id="other-window" class="muted" hidden>In un’altra finestra di questo browser stai già giocando: qui scrivi un nome diverso.</p>
       <form class="stack">
         <label for="code">Codice</label>
         <input id="code" class="input input-code" inputmode="numeric" maxlength="4" value="${code}" required>
@@ -28,8 +30,21 @@ export function showJoin(code: string, error = ''): void {
   const nameInput = app.querySelector<HTMLInputElement>('#name')!
   ;(nameInput.value ? nameInput : codeInput).focus()
 
+  // Il nome proposto è quello salvato nel browser: se lo sta già usando un'altra finestra lo tolgo.
+  const checkName = async () => {
+    const suggested = nameInput.value
+    const names = await namesInOtherWindows(codeInput.value)
+    if (!names.length) return
+    app.querySelector<HTMLElement>('#other-window')!.hidden = false
+    if (nameInput.value !== suggested || !names.some((n) => sameName(n, suggested))) return
+    nameInput.value = ''
+    nameInput.focus()
+  }
+  checkName()
+
   codeInput.addEventListener('input', () => {
     codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 4)
+    if (codeInput.value.length === 4) checkName()
   })
   app.querySelector('form')!.addEventListener('submit', (e) => {
     e.preventDefault()
@@ -46,6 +61,16 @@ function setUrl(code: string): void {
   const url = `${location.pathname}?code=${code}`
   if (location.search === `?code=${code}`) history.replaceState(null, '', url)
   else history.pushState(null, '', url)
+}
+
+/**
+ * Rientra nella partita salvata. Se quel giocatore è già in un'altra finestra aperta di
+ * questo browser, chiede un nome nuovo invece di rubargli il posto.
+ */
+export async function rejoinGame(code: string, name: string): Promise<void> {
+  const names = await namesInOtherWindows(code)
+  if (names.some((n) => sameName(n, name))) showJoin(code)
+  else joinGame(code, name)
 }
 
 /** Entra (o rientra) nella partita con questo codice e questo nome. */
@@ -68,11 +93,20 @@ export async function joinGame(code: string, name: string): Promise<void> {
       case 'rejected':
         clearClient()
         client.close()
+        setPlaying(null)
+        hideLost()
         showJoin(code, msg.reason)
+        break
+      case 'replaced':
+        client.close()
+        setPlaying(null)
+        hideLost()
+        showReplaced(code, name)
         break
       case 'welcome':
         gameId = msg.gameId
         saveClient({ code, name })
+        setPlaying({ code, name })
         hideLost()
         // Se sono rientrato e il gioco è già aperto non ridisegno lo schermo.
         if (msg.started) {
@@ -123,17 +157,21 @@ export async function joinGame(code: string, name: string): Promise<void> {
     })
   }
 
-  // Connessione persa: riprovo da solo, e subito quando il telefono si riaccende.
+  // Connessione persa: riprovo da solo (aspettando sempre di più), e subito quando il telefono si riaccende.
   let retrying = false
+  let attempt = 0
+  let retryTimer = 0
   const retry = async () => {
     if (retrying) return
     retrying = true
+    clearTimeout(retryTimer) // un solo tentativo in attesa, anche se premo "Riprova"
     try {
       await client.connect()
+      attempt = 0
     } catch {
-      setTimeout(() => {
+      retryTimer = window.setTimeout(() => {
         if (document.querySelector('#lost')) retry()
-      }, 3000)
+      }, retryDelay(attempt++, 3000))
     } finally {
       retrying = false
     }
@@ -155,7 +193,7 @@ export async function joinGame(code: string, name: string): Promise<void> {
       code,
       notFound
         ? 'Partita non trovata. Controlla il codice: la partita deve essere ancora aperta sul dispositivo di chi l’ha creata.'
-        : 'Non riesco a collegarmi. Controlla la connessione a internet e riprova.',
+        : `Non riesco a collegarmi. ${connectionProblem(err)}`,
     )
   }
 }
@@ -178,6 +216,26 @@ function showLost(retry: () => void): void {
     clearClient()
     goHome()
   })
+  document.body.append(el)
+}
+
+/** Lo stesso giocatore è entrato da un'altra finestra: qui mi fermo, senza ricollegarmi da solo. */
+function showReplaced(code: string, name: string): void {
+  const el = document.createElement('div')
+  el.className = 'overlay'
+  el.innerHTML = `
+    <div class="overlay-box center">
+      <h2>Partita aperta altrove</h2>
+      <p>${escapeHtml(name)} sta giocando in un’altra finestra.</p>
+      <button class="btn" type="button">Gioca qui</button>
+      <button class="link" type="button">Torna alla home</button>
+    </div>
+  `
+  el.querySelector('.btn')!.addEventListener('click', () => {
+    el.remove()
+    joinGame(code, name)
+  })
+  el.querySelector('.link')!.addEventListener('click', goHome)
   document.body.append(el)
 }
 

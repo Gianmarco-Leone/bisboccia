@@ -24,6 +24,11 @@ export function cleanName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').slice(0, 20)
 }
 
+/** Confronta due nomi senza badare a maiuscole e minuscole. */
+export function sameName(a: string, b: string): boolean {
+  return a.toLocaleLowerCase('it') === b.toLocaleLowerCase('it')
+}
+
 /** Indirizzo per entrare in una partita (anche dentro il QR code). */
 export function joinUrl(code: string): string {
   return `${location.origin}${location.pathname}?code=${code}`
