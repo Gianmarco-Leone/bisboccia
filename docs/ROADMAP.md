@@ -57,7 +57,7 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] **Sinco**: regole (`docs/giochi/sinco.md`) e prima versione
 - [x] Sinco: prova di Gianmarco con più dispositivi (completata il 2026-12-15)
 - [x] **Quiz a squadre**: regole (`docs/giochi/quiz.md`) e prima versione (2026-12-17)
-- [ ] Quiz a squadre: prova di Gianmarco con più dispositivi
+- [x] Quiz a squadre: prova di Gianmarco con più dispositivi (completata il 2026-12-22)
 - [x] **Basket**: regole concordate (`docs/giochi/basket.md`, 2026-12-17)
 - [x] Basket: prima versione (2026-12-17)
 - [x] Basket: prima prova di Gianmarco (forza ok, troppo difficile) e canestro più facile (2026-12-17)
@@ -68,16 +68,16 @@ domanda trova risposta, la decisione si sposta in CLAUDE.md.
 - [x] Basket: prova di Gianmarco con l'host che gioca e almeno un telefono (2026-12-21)
 - [x] **Battuta finale** (era Puntini puntini): regole concordate (`docs/giochi/battuta.md`, 2026-12-17)
 - [x] Battuta finale: prima versione (2026-12-17)
-- [ ] Battuta finale: prova di Gianmarco con più dispositivi
+- [x] Battuta finale: prova di Gianmarco con più dispositivi (completata il 2026-12-22)
 - [x] **Mimo**: regole concordate (`docs/giochi/mimo.md`, 2026-12-17)
 - [x] Mimo: prima versione (2026-12-17)
-- [ ] Mimo: prova di Gianmarco con più dispositivi
+- [x] Mimo: prova di Gianmarco con più dispositivi (completata il 2026-12-22)
 - [x] **Parole vietate**: regole concordate (`docs/giochi/vietate.md`) e prima versione (2026-12-21)
-- [ ] Parole vietate: prova di Gianmarco con più dispositivi
+- [x] Parole vietate: prova di Gianmarco con più dispositivi, compreso il lancio standard / tempo doppio (completata il 2026-12-22)
 - [ ] Parole vietate: rileggere le carte (`src/games/vietate/cards.ts`)
 - [ ] Mimo: rileggere le parole (`src/games/mimo/words.ts`)
 - [x] **Chi è più probabile che…**: regole concordate (`docs/giochi/probabile.md`) e prima versione (2026-12-21)
-- [ ] Chi è più probabile che…: prova di Gianmarco con più dispositivi
+- [x] Chi è più probabile che…: prova di Gianmarco con più dispositivi (completata il 2026-12-21)
 - [ ] Chi è più probabile che…: rileggere le frasi (`src/games/probabile/phrases.ts`)
 - [ ] Battuta finale: rileggere frasi e risposte (`src/games/battuta/cards.ts`)
 - [ ] Quiz a squadre: rileggere le domande (`src/games/quiz/questions.ts`), soprattutto quelle di Natale

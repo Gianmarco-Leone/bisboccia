@@ -170,6 +170,7 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 | 2026-12-21 | Basket "Con gli altri": **anche l'host può giocare** (richiesta di Gianmarco). Come in Mimo e Battuta finale: l'host scrive il nome quando crea la partita (anche se poi sceglie "Da solo") e nelle impostazioni c'è "Gioco anch'io da questo schermo", **spuntata di partenza**. Se gioca, sul suo schermo c'è il campo come sui telefoni (allenamento prima di "Inizia", stesso 3-2-1 e stessa sequenza di posizioni) e sotto il campo classifica in diretta e "Termina partita", poi podio con "Rigioca" e "Cambia impostazioni". Se toglie la spunta lo schermo fa solo da tabellone come prima. Si può iniziare anche senza altri giocatori. La schermata di chi tira è in `src/games/basket/player.ts`, condivisa con il telefono. |
 | 2026-12-21 | **Parole vietate**: regole in `docs/giochi/vietate.md`. Sempre a squadre (2–4, a caso con "Rimescola", l'host sposta i giocatori), da 4 a 12 giocatori, almeno 2 per squadra. L'host sceglie se giocare; se non gioca il tabellone non mostra mai la carta. Chi spiega vede parola e 5 vietate, "Via!", 45/**60**/90 s, "Indovinata!" (+1) e "Passo" (massimo 3 per turno, senza penalità). Le squadre avversarie vedono la carta e hanno "📢 Vietata!": −1 e carta dopo, subito al tocco; il cicalino è un suono generato dal browser (Web Audio, nessun file) con vibrazione. Allo scadere la carta in corso non conta; riepilogo del turno per 8 secondi. Giri 1/**2**/3 alternando le squadre. 321 carte nostre per famiglie in `src/games/vietate/cards.ts`, un solo mazzo. |
 | 2026-12-22 | Parole vietate, **lancio prima del "Via!"** (richiesta di Gianmarco, al posto del dado del gioco da tavolo): chi spiega preme "🎲 Lancia" e nel campo accanto scorrono "Standard" e "Tempo doppio", rallentando, per 3 secondi; si fermano su una delle due, metà e metà, decisa dall'host. "Tempo doppio" = il doppio del tempo impostato. Lancio obbligatorio e una volta sola per turno; "Via!" resta spento finché le parole non si fermano. Il campo e il risultato si vedono su tutti i telefoni e sul tabellone. |
+| 2026-12-22 | **Collaudati** da Gianmarco con più dispositivi: Parole vietate (compreso il lancio), Quiz a squadre, Battuta finale e Mimo. Chi è più probabile che… era già collaudato il 2026-12-21. La prova sul sito pubblicato su Vercel non è ancora segnata. |
 | 2026-12-21 | **Chi è più probabile che…**: regole in `docs/giochi/probabile.md`. L'host sceglie se giocare o fare da tabellone; da 3 a 12 giocatori. Esce una frase, ognuno vota dal telefono un giocatore (anche sé stesso), niente timer ma chi ospita può mostrare i risultati senza aspettare. **1 punto a chi vota il più votato** (anche a pari merito). Voto segreto di partenza (solo i conteggi), opzione "Voto palese". Partite da 10, 15 o 20 frasi; alla fine classifica e "titoli della serata" (per ognuno la frase in cui ha preso più voti). Circa 150 frasi nostre, solo per famiglie, in `src/games/probabile/phrases.ts`. |
 | 2026-12-21 | Creazione della partita bloccata con internet funzionante: il server pubblico PeerJS limitava la rete di Gianmarco (HTTP 429, Cloudflare 1015). I tentativi automatici di ricollegarsi ora raddoppiano l'attesa fino a 60 secondi (host da 1 s, giocatore da 3 s) invece di ripetersi a ritmo fisso; il messaggio d'errore distingue internet assente da servizio che non risponde, e l'errore vero va in Console. |
 | 2026-12-22 | Più finestre dello stesso browser = giocatori diversi. Prima condividevano nome e partita salvati: la seconda entrava come la prima, e le due si rubavano il posto ricollegandosi a ripetizione. Ora si parlano con `BroadcastChannel` (`src/windows.ts`) per non proporre un nome già in uso, la sessione del giocatore è anche in `sessionStorage`, e chi viene sostituito riceve `replaced` e si ferma. |
@@ -198,26 +199,25 @@ Messaggi host → giocatore: `welcome`, `rejected`, `players`, `started`,
 - **Basket** (in 3D, collaudato da Gianmarco il 2026-12-17): tiro a
   canestro con il dito, 1 punto a canestro. Regole in `docs/giochi/basket.md`.
 - **Mimo**: uno mima la parola che vede sul telefono, gli altri indovinano.
-  Regole in `docs/giochi/mimo.md`. **Prima versione pronta, da collaudare**:
-  provata solo in simulazione, manca la prova di Gianmarco con più telefoni.
+  Regole in `docs/giochi/mimo.md`. **Collaudato** da Gianmarco il
+  2026-12-22.
 - **Parole vietate**: far indovinare una parola alla propria squadra senza
-  dire le parole vietate. Regole in `docs/giochi/vietate.md`. **Prima
-  versione pronta, da collaudare**: manca la prova di Gianmarco con più
-  telefoni.
+  dire le parole vietate. Regole in `docs/giochi/vietate.md`.
+  **Collaudato** da Gianmarco il 2026-12-22, compreso il lancio "Standard /
+  Tempo doppio".
 - **Battuta finale** (era "Puntini puntini"): si completa una frase con una
   delle proprie carte; chi fa ridere di più il giudice scarta la carta e fa il
   giudice dopo. Vince chi resta senza carte. Regole in `docs/giochi/battuta.md`.
-  **Prima versione pronta, da collaudare**: provata solo in simulazione, manca
-  la prova di Gianmarco con più telefoni veri.
+  **Collaudato** da Gianmarco il 2026-12-22.
 
 ### Proposti da Claude (da provare)
 
-- **Quiz a squadre** (pronto, da collaudare): domande a risposta multipla sul
+- **Quiz a squadre** (collaudato da Gianmarco il 2026-12-22): domande a risposta multipla sul
   telefono, ognuno per sé o a squadre, punti a chi risponde giusto e più
   veloce. Regole in `docs/giochi/quiz.md`.
 - **Chi è più probabile che…**: esce una frase e tutti votano qualcuno del
-  gruppo. Regole in `docs/giochi/probabile.md`. **Prima versione pronta, da
-  collaudare**: manca la prova di Gianmarco con più telefoni.
+  gruppo. Regole in `docs/giochi/probabile.md`. **Collaudato** da Gianmarco il
+  2026-12-21.
 - **Disegna e indovina**: uno disegna sul telefono, il disegno compare sugli
   altri schermi, chi indovina prende punti.
 
